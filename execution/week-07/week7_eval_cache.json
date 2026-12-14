@@ -1,0 +1,202 @@
+{
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Lima tonight\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Lima tomorrow\nIntent: get_weather\nText: forecast for Lima this weekend\nIntent: get_weather\nText: forecast for Lima at noon\nIntent: get_weather\nText: navigate to Lima tomorrow\nIntent: get_directions\nText: forecast for Lima tonight\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: will it rain in Lima tomorrow\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: will it rain in Lima this weekend\nIntent: get_weather\nText: will it rain in Lima before bed\nIntent: get_weather\nText: forecast for Lima tomorrow\nIntent: get_weather\nText: forecast for Lima this weekend\nIntent: get_weather\nText: will it rain in Lima tomorrow\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Madrid at 5pm\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Madrid at noon\nIntent: get_weather\nText: navigate to Madrid at 5pm\nIntent: get_directions\nText: navigate to Madrid tomorrow\nIntent: get_directions\nText: weather in Madrid\nIntent: get_weather\nText: forecast for Madrid at 5pm\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: play blues\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: I want to hear blues\nIntent: play_music\nText: put on some blues\nIntent: play_music\nText: queue up blues\nIntent: play_music\nText: play jazz\nIntent: play_music\nText: play blues\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: tell the team walk the dog\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: tell the group walk the dog\nIntent: send_message\nText: let the group know walk the dog\nIntent: send_message\nText: tell my sister walk the dog\nIntent: send_message\nText: reminder: walk the dog tonight\nIntent: set_reminder\nText: tell the team walk the dog\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: put on some jazz\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: I want to hear jazz\nIntent: play_music\nText: play jazz\nIntent: play_music\nText: put on some reggaeton\nIntent: play_music\nText: put on some classical\nIntent: play_music\nText: put on some jazz\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Dublin at noon\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Dublin before bed\nIntent: get_directions\nText: navigate to Dublin tonight\nIntent: get_directions\nText: navigate to Dublin this weekend\nIntent: get_directions\nText: route to Dublin\nIntent: get_directions\nText: navigate to Dublin at noon\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: play ambient\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: I want to hear ambient\nIntent: play_music\nText: put on some ambient\nIntent: play_music\nText: queue up ambient\nIntent: play_music\nText: play folk\nIntent: play_music\nText: play ambient\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: message my brother about restock coffee\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: remind me to restock coffee next week\nIntent: set_reminder\nText: ping me to restock coffee on monday\nIntent: set_reminder\nText: reminder: restock coffee on monday\nIntent: set_reminder\nText: reminder: restock coffee before bed\nIntent: set_reminder\nText: message my brother about restock coffee\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: remind me to renew the license on monday\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: remind me to renew the license this weekend\nIntent: set_reminder\nText: reminder: renew the license this weekend\nIntent: set_reminder\nText: remind me to renew the license at 5pm\nIntent: set_reminder\nText: ping me to renew the license this weekend\nIntent: set_reminder\nText: remind me to renew the license on monday\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: I want to hear funk\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: play funk\nIntent: play_music\nText: put on some funk\nIntent: play_music\nText: I want to hear soul\nIntent: play_music\nText: I want to hear jazz\nIntent: play_music\nText: I want to hear funk\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: I want to hear classical\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: play classical\nIntent: play_music\nText: put on some classical\nIntent: play_music\nText: I want to hear jazz\nIntent: play_music\nText: queue up classical\nIntent: play_music\nText: I want to hear classical\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: reminder: walk the dog this weekend\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: reminder: walk the dog next week\nIntent: set_reminder\nText: reminder: walk the dog tonight\nIntent: set_reminder\nText: remind me to walk the dog tonight\nIntent: set_reminder\nText: remind me to walk the dog at 5pm\nIntent: set_reminder\nText: reminder: walk the dog this weekend\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: remind me to back up the laptop tomorrow\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: remind me to back up the laptop at noon\nIntent: set_reminder\nText: reminder: back up the laptop before bed\nIntent: set_reminder\nText: ping me to back up the laptop this weekend\nIntent: set_reminder\nText: ping me to back up the laptop next week\nIntent: set_reminder\nText: remind me to back up the laptop tomorrow\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: text Sam that submit the report\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: message Sam about submit the report\nIntent: send_message\nText: text my brother that submit the report\nIntent: send_message\nText: let the team know submit the report\nIntent: send_message\nText: tell Priya submit the report\nIntent: send_message\nText: text Sam that submit the report\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: reminder: submit the report before bed\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: ping me to submit the report before bed\nIntent: set_reminder\nText: set a reminder to submit the report\nIntent: set_reminder\nText: ping me to submit the report tomorrow\nIntent: set_reminder\nText: ping me to submit the report tonight\nIntent: set_reminder\nText: reminder: submit the report before bed\nIntent:": {
+  "reply": "set_reminder",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Seoul tonight\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Seoul this weekend\nIntent: get_directions\nText: navigate to Seoul at 5pm\nIntent: get_directions\nText: navigate to Seoul on monday\nIntent: get_directions\nText: route to Seoul\nIntent: get_directions\nText: navigate to Seoul tonight\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: how hot in Cairo\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: directions to Cairo\nIntent: get_directions\nText: route to Cairo\nIntent: get_directions\nText: forecast for Cairo next week\nIntent: get_weather\nText: forecast for Cairo at noon\nIntent: get_weather\nText: how hot in Cairo\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: text my sister that renew the license\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: tell my sister renew the license\nIntent: send_message\nText: text my brother that renew the license\nIntent: send_message\nText: tell my brother renew the license\nIntent: send_message\nText: message Dad about renew the license\nIntent: send_message\nText: text my sister that renew the license\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: put on some Miles Davis\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: play Miles Davis\nIntent: play_music\nText: queue up Miles Davis\nIntent: play_music\nText: put on some blues\nIntent: play_music\nText: put on some Adele\nIntent: play_music\nText: put on some Miles Davis\nIntent:": {
+  "reply": "play_music",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: let my sister know call mom\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: message my sister about call mom\nIntent: send_message\nText: let Dad know call mom\nIntent: send_message\nText: remind me to call mom tomorrow\nIntent: set_reminder\nText: reminder: call mom next week\nIntent: set_reminder\nText: let my sister know call mom\nIntent:": {
+  "reply": "send_message",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: how hot in Lagos\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Lagos tonight\nIntent: get_weather\nText: navigate to Lagos at noon\nIntent: get_directions\nText: navigate to Lagos on monday\nIntent: get_directions\nText: forecast for Lagos next week\nIntent: get_weather\nText: how hot in Lagos\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Denver next week\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: forecast for Denver tonight\nIntent: get_weather\nText: forecast for Denver before bed\nIntent: get_weather\nText: navigate to Denver tomorrow\nIntent: get_directions\nText: will it rain in Denver on monday\nIntent: get_weather\nText: forecast for Denver next week\nIntent:": {
+  "reply": "get_weather",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: take me to Paris\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Paris tomorrow\nIntent: get_directions\nText: take me to Dublin\nIntent: get_directions\nText: navigate to Paris next week\nIntent: get_directions\nText: navigate to Paris at 5pm\nIntent: get_directions\nText: take me to Paris\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Cairo tonight\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ },
+ "claude-pro|sonnet|Reply with exactly one intent label from the list, written as it appears there, and nothing else.|Classify the intent into one of: set_reminder, get_weather, play_music, send_message, get_directions.\nText: navigate to Cairo at 5pm\nIntent: get_directions\nText: navigate to Cairo at noon\nIntent: get_directions\nText: route to Cairo\nIntent: get_directions\nText: directions to Cairo\nIntent: get_directions\nText: navigate to Cairo tonight\nIntent:": {
+  "reply": "get_directions",
+  "resolved_model": "claude-sonnet-5-5"
+ }
+}

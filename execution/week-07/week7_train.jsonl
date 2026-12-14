@@ -1,0 +1,200 @@
+{"text": "will it rain in Tokyo tomorrow", "label": "get_weather"}
+{"text": "navigate to Madrid on monday", "label": "get_directions"}
+{"text": "remind me to restock coffee next week", "label": "set_reminder"}
+{"text": "ping me to email the client next week", "label": "set_reminder"}
+{"text": "text my brother that renew the license", "label": "send_message"}
+{"text": "will it rain in Denver on monday", "label": "get_weather"}
+{"text": "queue up folk", "label": "play_music"}
+{"text": "queue up Adele", "label": "play_music"}
+{"text": "let Dad know call mom", "label": "send_message"}
+{"text": "remind me to email the client tomorrow", "label": "set_reminder"}
+{"text": "weather in Lima", "label": "get_weather"}
+{"text": "let the team know email the client", "label": "send_message"}
+{"text": "tell the group walk the dog", "label": "send_message"}
+{"text": "take me to Dublin", "label": "get_directions"}
+{"text": "navigate to Tokyo on monday", "label": "get_directions"}
+{"text": "route to Dublin", "label": "get_directions"}
+{"text": "ping me to back up the laptop this weekend", "label": "set_reminder"}
+{"text": "ping me to renew the license this weekend", "label": "set_reminder"}
+{"text": "navigate to Tokyo tonight", "label": "get_directions"}
+{"text": "forecast for Lima at noon", "label": "get_weather"}
+{"text": "route to Tokyo", "label": "get_directions"}
+{"text": "play lofi", "label": "play_music"}
+{"text": "navigate to Seoul this weekend", "label": "get_directions"}
+{"text": "navigate to Dublin tonight", "label": "get_directions"}
+{"text": "forecast for Cairo on monday", "label": "get_weather"}
+{"text": "I want to hear salsa", "label": "play_music"}
+{"text": "tell the team email the client", "label": "send_message"}
+{"text": "play jazz", "label": "play_music"}
+{"text": "will it rain in Cairo tomorrow", "label": "get_weather"}
+{"text": "forecast for Cairo at noon", "label": "get_weather"}
+{"text": "route to Denver", "label": "get_directions"}
+{"text": "will it rain in Lima before bed", "label": "get_weather"}
+{"text": "I want to hear soul", "label": "play_music"}
+{"text": "put on some reggaeton", "label": "play_music"}
+{"text": "queue up Miles Davis", "label": "play_music"}
+{"text": "navigate to Paris on monday", "label": "get_directions"}
+{"text": "navigate to Denver tomorrow", "label": "get_directions"}
+{"text": "put on some Fela Kuti", "label": "play_music"}
+{"text": "navigate to Cairo at 5pm", "label": "get_directions"}
+{"text": "let Dad know renew the license", "label": "send_message"}
+{"text": "remind me to walk the dog at 5pm", "label": "set_reminder"}
+{"text": "queue up classical", "label": "play_music"}
+{"text": "forecast for Lagos tonight", "label": "get_weather"}
+{"text": "will it rain in Lagos this weekend", "label": "get_weather"}
+{"text": "I want to hear folk", "label": "play_music"}
+{"text": "put on some folk", "label": "play_music"}
+{"text": "message Dad about renew the license", "label": "send_message"}
+{"text": "message Dad about book a flight", "label": "send_message"}
+{"text": "queue up salsa", "label": "play_music"}
+{"text": "forecast for Cairo tomorrow", "label": "get_weather"}
+{"text": "remind me to buy milk at noon", "label": "set_reminder"}
+{"text": "route to Seoul", "label": "get_directions"}
+{"text": "forecast for Cairo before bed", "label": "get_weather"}
+{"text": "forecast for Lima tomorrow", "label": "get_weather"}
+{"text": "let the group know walk the dog", "label": "send_message"}
+{"text": "forecast for Seoul on monday", "label": "get_weather"}
+{"text": "message the group about renew the license", "label": "send_message"}
+{"text": "queue up soul", "label": "play_music"}
+{"text": "tell my sister renew the license", "label": "send_message"}
+{"text": "navigate to Lima tonight", "label": "get_directions"}
+{"text": "ping me to restock coffee on monday", "label": "set_reminder"}
+{"text": "navigate to Tokyo before bed", "label": "get_directions"}
+{"text": "navigate to Paris next week", "label": "get_directions"}
+{"text": "reminder: back up the laptop before bed", "label": "set_reminder"}
+{"text": "let the group know pay rent", "label": "send_message"}
+{"text": "ping me to book a flight at 5pm", "label": "set_reminder"}
+{"text": "message Sam about book a flight", "label": "send_message"}
+{"text": "queue up Fela Kuti", "label": "play_music"}
+{"text": "ping me to submit the report tonight", "label": "set_reminder"}
+{"text": "put on some funk", "label": "play_music"}
+{"text": "I want to hear blues", "label": "play_music"}
+{"text": "navigate to Seoul on monday", "label": "get_directions"}
+{"text": "directions to Tokyo", "label": "get_directions"}
+{"text": "route to Oslo", "label": "get_directions"}
+{"text": "will it rain in Seoul tomorrow", "label": "get_weather"}
+{"text": "text Marcus that restock coffee", "label": "send_message"}
+{"text": "will it rain in Denver at 5pm", "label": "get_weather"}
+{"text": "text Dad that back up the laptop", "label": "send_message"}
+{"text": "I want to hear reggaeton", "label": "play_music"}
+{"text": "navigate to Paris at 5pm", "label": "get_directions"}
+{"text": "tell Priya submit the report", "label": "send_message"}
+{"text": "will it rain in Lima this weekend", "label": "get_weather"}
+{"text": "navigate to Denver at 5pm", "label": "get_directions"}
+{"text": "forecast for Tokyo tomorrow", "label": "get_weather"}
+{"text": "remind me to renew the license this weekend", "label": "set_reminder"}
+{"text": "remind me to book a flight tomorrow", "label": "set_reminder"}
+{"text": "ping me to submit the report tomorrow", "label": "set_reminder"}
+{"text": "play classical", "label": "play_music"}
+{"text": "remind me to back up the laptop at noon", "label": "set_reminder"}
+{"text": "tell my brother submit the report", "label": "send_message"}
+{"text": "weather in Seoul", "label": "get_weather"}
+{"text": "tell Dad pay rent", "label": "send_message"}
+{"text": "navigate to Lagos at noon", "label": "get_directions"}
+{"text": "queue up blues", "label": "play_music"}
+{"text": "navigate to Paris at noon", "label": "get_directions"}
+{"text": "tell the group buy milk", "label": "send_message"}
+{"text": "will it rain in Lagos tomorrow", "label": "get_weather"}
+{"text": "queue up reggaeton", "label": "play_music"}
+{"text": "message Sam about buy milk", "label": "send_message"}
+{"text": "play funk", "label": "play_music"}
+{"text": "forecast for Tokyo this weekend", "label": "get_weather"}
+{"text": "play folk", "label": "play_music"}
+{"text": "navigate to Dublin this weekend", "label": "get_directions"}
+{"text": "navigate to Madrid tomorrow", "label": "get_directions"}
+{"text": "navigate to Madrid at 5pm", "label": "get_directions"}
+{"text": "navigate to Seoul at 5pm", "label": "get_directions"}
+{"text": "I want to hear jazz", "label": "play_music"}
+{"text": "message the group about call mom", "label": "send_message"}
+{"text": "tell Marcus back up the laptop", "label": "send_message"}
+{"text": "navigate to Paris tomorrow", "label": "get_directions"}
+{"text": "reminder: restock coffee on monday", "label": "set_reminder"}
+{"text": "put on some salsa", "label": "play_music"}
+{"text": "ping me to back up the laptop at 5pm", "label": "set_reminder"}
+{"text": "remind me to email the client next week", "label": "set_reminder"}
+{"text": "navigate to Lagos on monday", "label": "get_directions"}
+{"text": "remind me to walk the dog tonight", "label": "set_reminder"}
+{"text": "ping me to renew the license at noon", "label": "set_reminder"}
+{"text": "navigate to Oslo on monday", "label": "get_directions"}
+{"text": "put on some soul", "label": "play_music"}
+{"text": "play soul", "label": "play_music"}
+{"text": "reminder: renew the license this weekend", "label": "set_reminder"}
+{"text": "will it rain in Paris next week", "label": "get_weather"}
+{"text": "put on some classical", "label": "play_music"}
+{"text": "I want to hear ambient", "label": "play_music"}
+{"text": "forecast for Cairo next week", "label": "get_weather"}
+{"text": "queue up lofi", "label": "play_music"}
+{"text": "forecast for Lagos next week", "label": "get_weather"}
+{"text": "set a reminder to submit the report", "label": "set_reminder"}
+{"text": "tell Marcus book a flight", "label": "send_message"}
+{"text": "remind me to walk the dog at noon", "label": "set_reminder"}
+{"text": "forecast for Paris tomorrow", "label": "get_weather"}
+{"text": "navigate to Denver tonight", "label": "get_directions"}
+{"text": "forecast for Denver tonight", "label": "get_weather"}
+{"text": "tell my sister walk the dog", "label": "send_message"}
+{"text": "weather in Paris", "label": "get_weather"}
+{"text": "play Adele", "label": "play_music"}
+{"text": "text my brother that submit the report", "label": "send_message"}
+{"text": "tell Dad buy milk", "label": "send_message"}
+{"text": "forecast for Lima this weekend", "label": "get_weather"}
+{"text": "navigate to Tokyo next week", "label": "get_directions"}
+{"text": "reminder: walk the dog next week", "label": "set_reminder"}
+{"text": "will it rain in Paris on monday", "label": "get_weather"}
+{"text": "tell Priya book a flight", "label": "send_message"}
+{"text": "navigate to Lima tomorrow", "label": "get_directions"}
+{"text": "remind me to renew the license at 5pm", "label": "set_reminder"}
+{"text": "route to Cairo", "label": "get_directions"}
+{"text": "take me to Lima", "label": "get_directions"}
+{"text": "will it rain in Seoul at 5pm", "label": "get_weather"}
+{"text": "will it rain in Tokyo tonight", "label": "get_weather"}
+{"text": "I want to hear Adele", "label": "play_music"}
+{"text": "reminder: call mom tomorrow", "label": "set_reminder"}
+{"text": "navigate to Dublin before bed", "label": "get_directions"}
+{"text": "reminder: pay rent this weekend", "label": "set_reminder"}
+{"text": "ping me to submit the report before bed", "label": "set_reminder"}
+{"text": "navigate to Oslo before bed", "label": "get_directions"}
+{"text": "forecast for Paris tonight", "label": "get_weather"}
+{"text": "will it rain in Dublin at 5pm", "label": "get_weather"}
+{"text": "text Marcus that email the client", "label": "send_message"}
+{"text": "message my sister about call mom", "label": "send_message"}
+{"text": "text Dad that buy milk", "label": "send_message"}
+{"text": "put on some blues", "label": "play_music"}
+{"text": "tell Marcus buy milk", "label": "send_message"}
+{"text": "let the team know submit the report", "label": "send_message"}
+{"text": "play reggaeton", "label": "play_music"}
+{"text": "text Sam that pay rent", "label": "send_message"}
+{"text": "reminder: restock coffee before bed", "label": "set_reminder"}
+{"text": "ping me to pay rent at 5pm", "label": "set_reminder"}
+{"text": "will it rain in Cairo at 5pm", "label": "get_weather"}
+{"text": "play Fela Kuti", "label": "play_music"}
+{"text": "forecast for Tokyo tonight", "label": "get_weather"}
+{"text": "remind me to call mom tomorrow", "label": "set_reminder"}
+{"text": "directions to Cairo", "label": "get_directions"}
+{"text": "ping me to back up the laptop next week", "label": "set_reminder"}
+{"text": "ping me to pay rent next week", "label": "set_reminder"}
+{"text": "put on some Adele", "label": "play_music"}
+{"text": "ping me to submit the report at noon", "label": "set_reminder"}
+{"text": "forecast for Dublin tonight", "label": "get_weather"}
+{"text": "ping me to call mom this weekend", "label": "set_reminder"}
+{"text": "navigate to Cairo at noon", "label": "get_directions"}
+{"text": "forecast for Seoul at 5pm", "label": "get_weather"}
+{"text": "let Marcus know email the client", "label": "send_message"}
+{"text": "tell my brother buy milk", "label": "send_message"}
+{"text": "queue up ambient", "label": "play_music"}
+{"text": "forecast for Denver before bed", "label": "get_weather"}
+{"text": "ping me to call mom next week", "label": "set_reminder"}
+{"text": "tell Sam book a flight", "label": "send_message"}
+{"text": "navigate to Tokyo this weekend", "label": "get_directions"}
+{"text": "tell the group email the client", "label": "send_message"}
+{"text": "I want to hear Fela Kuti", "label": "play_music"}
+{"text": "weather in Madrid", "label": "get_weather"}
+{"text": "tell my brother renew the license", "label": "send_message"}
+{"text": "put on some ambient", "label": "play_music"}
+{"text": "let Priya know walk the dog", "label": "send_message"}
+{"text": "ping me to submit the report on monday", "label": "set_reminder"}
+{"text": "forecast for Madrid at noon", "label": "get_weather"}
+{"text": "play Miles Davis", "label": "play_music"}
+{"text": "message Sam about submit the report", "label": "send_message"}
+{"text": "reminder: walk the dog tonight", "label": "set_reminder"}
+{"text": "remind me to buy milk on monday", "label": "set_reminder"}
+{"text": "reminder: call mom next week", "label": "set_reminder"}

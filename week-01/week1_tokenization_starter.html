@@ -7802,17 +7802,10 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-1-(starter):-Tokenization-Analysis">Week 1 (starter): Tokenization Analysis<a class="anchor-link" href="#Week-1-(starter):-Tokenization-Analysis">¶</a></h1><p>This is the starter notebook for the Week 1 assignment. It runs as-is with no API key. The helper functions, the short placeholder passages, the English baseline words and the failure candidates below are a <strong>worked example</strong> that shows the shape of each step. They are not your submission: replace the placeholders with your own passages and analysis, then commit the notebook to your repository and open a pull request.</p>
-<p>Each <strong>TODO (you)</strong> maps to a line of the rubric attached to the assignment:</p>
-<ul>
-<li>Part 1, stand up your repository: Repository Quality (15)</li>
-<li>Part 2, your passages, counts and tax: Token and Character Counts (20) and Multilingual Tax (15)</li>
-<li>Part 2, three bias splits: Evidence of Tokenizer Bias (20)</li>
-<li>Part 3, real figures: Cost and Context-Window Implications (15)</li>
-<li>Part 4, one failure: Required Failure Case (10)</li>
-</ul>
-<p>Part 5 is the submission checklist, which covers Pull Request Hygiene (5). Write each interpretation and explanation in the markdown cell under its code cell, marked <em>Write your answer here</em>, so it reads as text on GitHub.</p>
-<p>Everything runs in Jupyter or Google Colab. No GPU or API key is needed. Run the setup cell first; it installs <code>tiktoken</code> and the published <code>cosc-650-core</code> package, then reports the package version and import location. This week makes no Claude calls. The tokenizer vocabulary downloads to your runtime's home cache, outside your repository. Save your executed notebook and required supporting files to your own GitHub branch before disconnecting.</p>
+<h1 id="Week-1-(starter):-Tokenization-Analysis">Week 1 (starter): Tokenization Analysis<a class="anchor-link" href="#Week-1-(starter):-Tokenization-Analysis">¶</a></h1><p>Compare token counts for a non-English passage and its English translation. Use the results to explain differences in cost and context use.</p>
+<p>Replace the worked examples with your own text and analysis. Complete each <strong>TODO (you)</strong> and write explanations in the Markdown answer cells. The Canvas assignment contains the rubric.</p>
+<p>Run the setup in Colab or Jupyter. No GPU or API key is needed; this week makes no Claude calls. Save your executed notebook and supporting files to your GitHub branch before disconnecting.</p>
+<p>The setup loads <code>cl100k_base</code> for <code>gpt4</code> (GPT-4/3.5) and <code>o200k_base</code> for <code>gpt4o</code> (GPT-4o). The tokenizer cache stays outside your repository.</p>
 </div>
 </div>
 </div>
@@ -7828,16 +7821,20 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q tiktoken
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span>
+
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s1">'TIKTOKEN_CACHE_DIR'</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s1">'.cache'</span> <span class="o">/</span> <span class="s1">'tiktoken'</span><span class="p">))</span>
 <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'TIKTOKEN_CACHE_DIR'</span><span class="p">],</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">tiktoken</span>
-<span class="n">gpt4</span>  <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">get_encoding</span><span class="p">(</span><span class="s1">'cl100k_base'</span><span class="p">)</span>   <span class="c1"># GPT-4 / GPT-3.5</span>
-<span class="n">gpt4o</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">get_encoding</span><span class="p">(</span><span class="s1">'o200k_base'</span><span class="p">)</span>    <span class="c1"># GPT-4o</span>
+
+<span class="n">gpt4</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">get_encoding</span><span class="p">(</span><span class="s1">'cl100k_base'</span><span class="p">)</span>
+<span class="n">gpt4o</span> <span class="o">=</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">get_encoding</span><span class="p">(</span><span class="s1">'o200k_base'</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'tiktoken'</span><span class="p">,</span> <span class="n">tiktoken</span><span class="o">.</span><span class="n">__version__</span><span class="p">,</span> <span class="s1">'- encoders ready (cl100k_base, o200k_base)'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -7851,15 +7848,14 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-1:-Stand-up-your-repository">Part 1: Stand up your repository<a class="anchor-link" href="#Part-1:-Stand-up-your-repository">¶</a></h2><p><strong>TODO (you):</strong> do this once, outside the notebook.</p>
+<h2 id="Part-1:-Stand-up-your-repository">Part 1: Stand up your repository<a class="anchor-link" href="#Part-1:-Stand-up-your-repository">¶</a></h2><p><strong>TODO (you):</strong> set up your course repository outside the notebook.</p>
 <ol>
-<li>Create a public repo (suggested name <code>cosc-650</code>).</li>
-<li>Add <code>craigtrim</code> as a collaborator (Settings, then Collaborators, then Add people) so you can request a review on your pull requests.</li>
-<li>Add a <code>README.md</code> a stranger could read (what it is, how it is organized, the tools you use).</li>
-<li>Add an agent context file that your AI tool reads, with project context and conventions. <code>AGENTS.md</code> is the cross-tool convention; <code>CLAUDE.md</code> and <code>GEMINI.md</code> are tool-specific variants. Use whichever your tool reads.</li>
-<li>Work on a branch and open a pull request into <code>main</code>. You will do this every week.</li>
+<li>Create a public repository.</li>
+<li>Add <code>craigtrim</code> as a collaborator so you can request reviews.</li>
+<li>Add a <code>README.md</code> explaining the project, folders and tools.</li>
+<li>Add a context file your AI tool reads, such as <code>AGENTS.md</code>, <code>CLAUDE.md</code> or <code>GEMINI.md</code>, with project context and conventions.</li>
+<li>Commit this notebook on a branch and open a pull request into <code>main</code>.</li>
 </ol>
-<p>Then commit this notebook into the repo and keep going.</p>
 </div>
 </div>
 </div>
@@ -7870,7 +7866,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Helpers-(provided)">Helpers (provided)<a class="anchor-link" href="#Helpers-(provided)">¶</a></h2><p>Two small functions: count tokens for a string, and show the exact sub-token pieces a word breaks into. The demo uses a line you may recognize.</p>
+<h2 id="Helpers-(provided)">Helpers (provided)<a class="anchor-link" href="#Helpers-(provided)">¶</a></h2><p><code>count_tokens</code> counts tokens; <code>show_split</code> prints the token pieces. Run the supplied words to compare their splits.</p>
 </div>
 </div>
 </div>
@@ -7890,7 +7886,6 @@ a.anchor-link {
     <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">enc</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">word</span><span class="si">!r:</span><span class="s1">18s</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">}</span><span class="s1"> token(s): </span><span class="si">{</span><span class="n">pieces</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
-<span class="c1"># demo: some short strings are a single token; capitalized or rarer words fragment</span>
 <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'Panic'</span><span class="p">,</span> <span class="s1">' towel'</span><span class="p">,</span> <span class="s1">'42'</span><span class="p">,</span> <span class="s1">'antidisestablishmentarianism'</span><span class="p">]:</span>
     <span class="n">show_split</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
 </pre></div>
@@ -7905,7 +7900,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-2:-Your-passages">Part 2: Your passages<a class="anchor-link" href="#Part-2:-Your-passages">¶</a></h2><p><strong>TODO (you):</strong> replace the two placeholders with your own text. The non-English passage must be at least 100 words, taken from a non-English source, with a faithful English translation. The placeholder below is Article 1 of the French <em>Déclaration des droits de l'homme et du citoyen</em> (1789), a public-domain text written in French, with a faithful English translation. It is far shorter than 100 words. It is there so the notebook runs, and it shows the direction to follow: start from the non-English original and translate it into English.</p>
+<h2 id="Part-2:-Your-passages">Part 2: Your passages<a class="anchor-link" href="#Part-2:-Your-passages">¶</a></h2><p><strong>TODO (you):</strong> choose at least 100 words from a non-English source and provide a faithful English translation. Replace both passages below.</p>
+<p>The short worked example uses Article 1 of the public-domain French <em>Déclaration des droits de l'homme et du citoyen</em> (1789). It does not meet the length requirement.</p>
 </div>
 </div>
 </div>
@@ -7917,10 +7913,14 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO (you): replace both with your own &gt;=100-word non-English passage and its English translation.</span>
-<span class="c1"># Worked example: the source is French, and the English is a translation of it.</span>
-<span class="n">foreign_text</span> <span class="o">=</span> <span class="s2">"Les hommes naissent et demeurent libres et égaux en droits. Les distinctions sociales ne peuvent être fondées que sur l'utilité commune."</span>
-<span class="n">english_text</span> <span class="o">=</span> <span class="s2">"Men are born and remain free and equal in rights. Social distinctions can be founded only on common utility."</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">foreign_text</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Les hommes naissent et demeurent libres et égaux en droits. "</span>
+    <span class="s2">"Les distinctions sociales ne peuvent être fondées que sur l'utilité commune."</span>
+<span class="p">)</span>
+<span class="n">english_text</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Men are born and remain free and equal in rights. "</span>
+    <span class="s2">"Social distinctions can be founded only on common utility."</span>
+<span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'English words:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">english_text</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Foreign words:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">foreign_text</span><span class="o">.</span><span class="n">split</span><span class="p">()))</span>
@@ -7933,6 +7933,7 @@ a.anchor-link {
 
 <span class="n">tax_gpt4</span>  <span class="o">=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">foreign_text</span><span class="p">,</span> <span class="n">gpt4</span><span class="p">)</span>  <span class="o">/</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">english_text</span><span class="p">,</span> <span class="n">gpt4</span><span class="p">)</span>
 <span class="n">tax_gpt4o</span> <span class="o">=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">foreign_text</span><span class="p">,</span> <span class="n">gpt4o</span><span class="p">)</span> <span class="o">/</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">english_text</span><span class="p">,</span> <span class="n">gpt4o</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Multilingual tax  GPT-4: </span><span class="si">{</span><span class="n">tax_gpt4</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">x   GPT-4o: </span><span class="si">{</span><span class="n">tax_gpt4o</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">x'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -7958,7 +7959,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Part-2-(continued):-Three-bias-splits">Part 2 (continued): Three bias splits<a class="anchor-link" href="#Part-2-(continued):-Three-bias-splits">¶</a></h3><p><strong>TODO (you):</strong> pick three words where your non-English form fragments far worse than the English equivalent, and show both with <code>show_split</code>. The English words printed below are a worked example of the call, not bias pairs; replace them with your own pairs.</p>
+<h3 id="Part-2-(continued):-Three-bias-splits">Part 2 (continued): Three bias splits<a class="anchor-link" href="#Part-2-(continued):-Three-bias-splits">¶</a></h3><p><strong>TODO (you):</strong> choose three word pairs where the non-English word splits into substantially more tokens. Show both forms with <code>show_split</code>. Replace the English-only examples below.</p>
 </div>
 </div>
 </div>
@@ -7970,8 +7971,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO (you): three real bias pairs from your languages.</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'English baselines:'</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'English baselines:'</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'water'</span><span class="p">,</span> <span class="s1">'friendship'</span><span class="p">,</span> <span class="s1">'dignity'</span><span class="p">]:</span>
     <span class="n">show_split</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
 </pre></div>
@@ -7998,7 +7998,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-3:-Evaluate-with-real-figures">Part 3: Evaluate with real figures<a class="anchor-link" href="#Part-3:-Evaluate-with-real-figures">¶</a></h2><p>Turn the counts into engineering consequences. The skeleton below computes both; keep it pointed at your real passages.</p>
+<h2 id="Part-3:-Evaluate-with-real-figures">Part 3: Evaluate with real figures<a class="anchor-link" href="#Part-3:-Evaluate-with-real-figures">¶</a></h2><p>Compute context capacity and the token-cost ratio for your passages.</p>
 </div>
 </div>
 </div>
@@ -8011,8 +8011,10 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">CTX</span> <span class="o">=</span> <span class="mi">128_000</span>
+
 <span class="n">en</span> <span class="o">=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">english_text</span><span class="p">,</span> <span class="n">gpt4</span><span class="p">)</span>
 <span class="n">fo</span> <span class="o">=</span> <span class="n">count_tokens</span><span class="p">(</span><span class="n">foreign_text</span><span class="p">,</span> <span class="n">gpt4</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'A </span><span class="si">{</span><span class="n">CTX</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1">-token window holds about </span><span class="si">{</span><span class="n">CTX</span><span class="o">//</span><span class="n">en</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> English copies and </span><span class="si">{</span><span class="n">CTX</span><span class="o">//</span><span class="n">fo</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> foreign copies of your passage.'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Per-request cost multiplier for the foreign language: </span><span class="si">{</span><span class="n">fo</span><span class="o">/</span><span class="n">en</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">x (billing is per token).'</span><span class="p">)</span>
 </pre></div>
@@ -8039,7 +8041,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-4:-Find-one-failure-and-explain-it">Part 4: Find one failure and explain it<a class="anchor-link" href="#Part-4:-Find-one-failure-and-explain-it">¶</a></h2><p><strong>TODO (you):</strong> find ONE input whose token count defies intuition and explain it. A few failure candidates are demonstrated below to get you started; replace them with your own find, then write the explanation plus a mitigation in the cell after.</p>
+<h2 id="Part-4:-Find-one-failure-and-explain-it">Part 4: Find one failure and explain it<a class="anchor-link" href="#Part-4:-Find-one-failure-and-explain-it">¶</a></h2><p><strong>TODO (you):</strong> replace these examples with one input whose token count surprises you. Explain its cause and a mitigation below.</p>
+<p>The examples compare an emoji, a leading space and a URL.</p>
 </div>
 </div>
 </div>
@@ -8052,11 +8055,11 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'Failure candidates to explore (replace with your own find):'</span><span class="p">)</span>
-<span class="n">show_split</span><span class="p">(</span><span class="s1">'</span><span class="se">\U0001F680</span><span class="s1">'</span><span class="p">)</span>                 <span class="c1"># a rocket emoji</span>
-<span class="n">show_split</span><span class="p">(</span><span class="s1">'hello'</span><span class="p">)</span>                       <span class="c1"># baseline</span>
-<span class="n">show_split</span><span class="p">(</span><span class="s1">' hello'</span><span class="p">)</span>                      <span class="c1"># a leading space changes the tokenization</span>
-<span class="n">show_split</span><span class="p">(</span><span class="s1">'https://www.example.com'</span><span class="p">)</span>     <span class="c1"># URLs fragment</span>
-<span class="c1"># TODO (you): show your own case here.</span>
+
+<span class="n">show_split</span><span class="p">(</span><span class="s1">'</span><span class="se">\U0001F680</span><span class="s1">'</span><span class="p">)</span>
+<span class="n">show_split</span><span class="p">(</span><span class="s1">'hello'</span><span class="p">)</span>
+<span class="n">show_split</span><span class="p">(</span><span class="s1">' hello'</span><span class="p">)</span>
+<span class="n">show_split</span><span class="p">(</span><span class="s1">'https://www.example.com'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -8069,7 +8072,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>TODO (you):</strong> explain WHY your chosen case behaves this way, and how you would budget or normalize around it in production.</p>
+<p><strong>TODO (you):</strong> explain why your case behaves this way and how you would budget or normalize around it in production.</p>
 <p><em>Write your answer here.</em></p>
 </div>
 </div>
@@ -8081,16 +8084,14 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Before you open the pull request, check:</p>
+<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Before submitting:</p>
 <ul>
-<li>You restarted the kernel and ran all cells, then saved, so the outputs come from one top-to-bottom run on <strong>your</strong> passages, not the placeholders.</li>
-<li>Your three bias splits are shown and explained.</li>
-<li>The failure case has a cause and a mitigation.</li>
-<li>The PR description has a one-paragraph result summary with your headline numbers.</li>
-<li>You linked one issue in your repo logging this as a research note (title, inputs, what you found).</li>
+<li>Restart the kernel, run all cells on your passages and save the outputs.</li>
+<li>Show and explain all three bias splits and your failure case, including its cause and mitigation.</li>
+<li>Add a one-paragraph result summary with headline numbers to the pull request.</li>
+<li>Link one research issue in your repository recording its title, inputs and findings.</li>
 </ul>
-<p>Use one pull request for this assignment. Request a review from <code>craigtrim</code> using GitHub's <strong>Reviewers</strong> control, then submit the pull request URL to the assignment in Canvas by its due date. Keep the pull request open until the instructor has reviewed it; then you merge it into <code>main</code>.</p>
-<p>Rubric: repo quality (15), counts from both tokenizers (20), tax computed (15), three bias splits (20), cost and context figures (15), the failure case (10), PR hygiene (5).</p>
+<p>Request a review from <code>craigtrim</code> using <strong>Reviewers</strong> and submit this pull request's URL in Canvas by the due date. Keep it open until the instructor reviews it, then merge it into <code>main</code>.</p>
 </div>
 </div>
 </div>

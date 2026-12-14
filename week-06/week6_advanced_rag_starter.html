@@ -7802,15 +7802,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-6-(starter):-Advanced-Retrieval,-Transform-and-Measure">Week 6 (starter): Advanced Retrieval, Transform and Measure<a class="anchor-link" href="#Week-6-(starter):-Advanced-Retrieval,-Transform-and-Measure">¶</a></h1><p>Extends Week 5. The transformation shown here is pseudo-relevance feedback (PRF), which runs in your notebook runtime without a hosted model call; HyDE calls Claude through your Claude Pro sign-in. Run cell 1 first to install <code>sentence-transformers</code> and the published <code>cosc-650-core</code> package and report its version and import location. In Colab it also installs Claude Code and reads the <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret with notebook access. Local Jupyter uses your existing sign-in. The embedding model downloads when its cell runs. Save the executed notebook and required supporting files to GitHub before disconnecting.</p>
-<p>The 16-sentence corpus, the six queries, the PRF transformation, the per-query precision loop and the <code>hyde</code> function are a <strong>worked example</strong> in a toy domain. They show the moving parts and are not your submission; you don't have to keep any of them. The Canvas assignment and its rubric say what is graded; do the work on your own Week 5 pipeline, corpus and queries.</p>
-<p>Cells marked <strong>TODO (you)</strong> are yours. Each one maps to a rubric line on the Canvas assignment:</p>
-<ul>
-<li><strong>Transformation and Re-ranking:</strong> the Part 1 TODO in the PRF cell. PRF or HyDE can be your transformation, or use your own; the re-ranking step is yours to add.</li>
-<li><strong>Before-and-After Measurement:</strong> the Part 2 TODO. The per-query loop shows the pattern; run it on your Week 5 query set.</li>
-<li><strong>Required Failure Case:</strong> the Part 3 TODO.</li>
-</ul>
-<p>Part 4 is optional and has no TODO here.</p>
+<h1 id="Week-6-(starter):-Advanced-Retrieval,-Transform-and-Measure">Week 6 (starter): Advanced Retrieval, Transform and Measure<a class="anchor-link" href="#Week-6-(starter):-Advanced-Retrieval,-Transform-and-Measure">¶</a></h1><p>Extend your Week 5 pipeline with a query transformation and re-ranking. Use PRF, HyDE or your own transformation, then measure the changes on your own corpus and queries. The toy corpus and supplied functions are worked examples.</p>
+<p>Run setup first. Colab needs notebook access to <code>CLAUDE_CODE_OAUTH_TOKEN</code>; local Jupyter uses your Claude Code sign-in. PRF runs locally; HyDE calls Claude through your Pro sign-in. Save your executed notebook and supporting files to GitHub before disconnecting.</p>
+<p>Complete the <strong>TODO (you)</strong> tasks using the Canvas rubric. Part 4 remains optional.</p>
 </div>
 </div>
 </div>
@@ -7823,6 +7817,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
 <span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
     <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
@@ -7842,10 +7837,22 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=week5-corpus-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>TODO (you):</strong> reuse your Week 5 corpus and queries. The example uses topic labels for relevance and ends with an intentionally vague query. Keep <code>.hf_cache/</code> out of Git.</p>
 </div>
 </div>
 </div>
@@ -7859,13 +7866,11 @@ a.anchor-link {
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="c1"># The model cache goes in .hf_cache/ in the working folder. If that folder is inside your</span>
-<span class="c1"># repository, add .hf_cache/ to your .gitignore so the cache is never committed.</span>
+
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'HF_HOME'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">((</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'.hf_cache'</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">util</span>
 <span class="n">embedder</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s1">'sentence-transformers/all-MiniLM-L6-v2'</span><span class="p">)</span>
 
-<span class="c1"># small labeled corpus (topic = relevance label). TODO (you): reuse YOUR Week 5 corpus and queries.</span>
 <span class="n">corpus</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'A B-tree index speeds up lookups by keeping keys sorted.'</span><span class="p">),(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'Sharding splits a large table across machines by a key.'</span><span class="p">),</span>
   <span class="p">(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'Transactions group writes so they commit or roll back atomically.'</span><span class="p">),(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'The query planner picks a join order to minimize cost.'</span><span class="p">),</span>
   <span class="p">(</span><span class="s1">'net'</span><span class="p">,</span><span class="s1">'The TCP handshake opens a connection with SYN, SYN-ACK, ACK.'</span><span class="p">),(</span><span class="s1">'net'</span><span class="p">,</span><span class="s1">'A load balancer spreads requests across backend servers.'</span><span class="p">),</span>
@@ -7874,15 +7879,34 @@ a.anchor-link {
   <span class="p">(</span><span class="s1">'sec'</span><span class="p">,</span><span class="s1">'A firewall filters traffic by port and address rules.'</span><span class="p">),(</span><span class="s1">'sec'</span><span class="p">,</span><span class="s1">'Multi-factor auth adds a second proof beyond the password.'</span><span class="p">),</span>
   <span class="p">(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'A CDN caches static assets near users to cut latency.'</span><span class="p">),(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'Cache invalidation removes stale entries on change.'</span><span class="p">),</span>
   <span class="p">(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'A time-to-live sets how long a cached entry stays valid.'</span><span class="p">),(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'Write-through caching updates cache and store together.'</span><span class="p">)]</span>
-<span class="n">topics</span><span class="o">=</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">];</span> <span class="n">docs</span><span class="o">=</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">]</span>
+
+<span class="n">topics</span><span class="o">=</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">]</span>
+<span class="n">docs</span><span class="o">=</span><span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">corpus</span><span class="p">]</span>
 <span class="n">doc_emb</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">convert_to_tensor</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">queries</span><span class="o">=</span><span class="p">[(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'how do indexes speed up reads'</span><span class="p">),(</span><span class="s1">'db'</span><span class="p">,</span><span class="s1">'splitting a huge table across servers'</span><span class="p">),</span>
   <span class="p">(</span><span class="s1">'net'</span><span class="p">,</span><span class="s1">'what happens when a TCP connection opens'</span><span class="p">),(</span><span class="s1">'sec'</span><span class="p">,</span><span class="s1">'protect data so it cannot be read in transit'</span><span class="p">),</span>
-  <span class="p">(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'serve static files closer to users'</span><span class="p">),(</span><span class="s1">'net'</span><span class="p">,</span><span class="s1">'why is everything so slow'</span><span class="p">)]</span>  <span class="c1"># last is vague on purpose</span>
-<span class="n">K</span><span class="o">=</span><span class="mi">4</span><span class="p">;</span> <span class="n">REL</span><span class="o">=</span><span class="mi">4</span>
+  <span class="p">(</span><span class="s1">'cache'</span><span class="p">,</span><span class="s1">'serve static files closer to users'</span><span class="p">),(</span><span class="s1">'net'</span><span class="p">,</span><span class="s1">'why is everything so slow'</span><span class="p">)]</span>
+
+<span class="n">K</span><span class="o">=</span><span class="mi">4</span>
+<span class="n">REL</span><span class="o">=</span><span class="mi">4</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'corpus'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">),</span> <span class="s1">'queries'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">queries</span><span class="p">))</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=transform-and-measure-tasks">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Parts-1-to-3:-Transform-and-measure">Parts 1 to 3: Transform and measure<a class="anchor-link" href="#Parts-1-to-3:-Transform-and-measure">¶</a></h2><p>PRF adds frequent terms from the top results, excluding stopwords.</p>
+<p><strong>TODO (you), Part 1:</strong> add re-ranking over the retrieved candidates.</p>
+<p><strong>TODO (you), Part 2:</strong> run a per-query before/after comparison on your Week 5 query set. Explain which query types benefited and which did not.</p>
+<p><strong>TODO (you), Part 3:</strong> explain why a query regressed. If none did, report that and explain why the transformation held across your set.</p>
 </div>
 </div>
 </div>
@@ -7894,35 +7918,39 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Words longer than three letters that carry no topic, so PRF does not add them as expansion terms.</span>
-<span class="n">STOP</span><span class="o">=</span><span class="nb">set</span><span class="p">(</span><span class="s1">'a an the of to in on for and or is are how do does what so that with by as it why'</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">STOP</span><span class="o">=</span><span class="nb">set</span><span class="p">(</span><span class="s1">'a an the of to in on for and or is are how do does what so that with by as it why'</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span>
     <span class="s1">'about across after also been before being between both cannot could each from have however into just '</span>
     <span class="s1">'many more most much must only other over same should some such than that them then there these they '</span>
     <span class="s1">'this those through together very were what when where which while will with without would your'</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">retrieve_idx</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="n">K</span><span class="p">):</span>
     <span class="n">qe</span><span class="o">=</span><span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">q</span><span class="p">],</span><span class="n">convert_to_tensor</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">sims</span><span class="o">=</span><span class="n">util</span><span class="o">.</span><span class="n">cos_sim</span><span class="p">(</span><span class="n">qe</span><span class="p">,</span><span class="n">doc_emb</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[</span><span class="mi">0</span><span class="p">];</span> <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">sims</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="n">k</span><span class="p">])</span>
+    <span class="n">sims</span><span class="o">=</span><span class="n">util</span><span class="o">.</span><span class="n">cos_sim</span><span class="p">(</span><span class="n">qe</span><span class="p">,</span><span class="n">doc_emb</span><span class="p">)</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">sims</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="n">k</span><span class="p">])</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">prf_expand</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">feedback_k</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">add</span><span class="o">=</span><span class="mi">4</span><span class="p">):</span>
-    <span class="n">top</span><span class="o">=</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">feedback_k</span><span class="p">);</span> <span class="n">words</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[a-zA-Z]+'</span><span class="p">,</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">docs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">top</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="n">top</span><span class="o">=</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">feedback_k</span><span class="p">)</span>
+    <span class="n">words</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[a-zA-Z]+'</span><span class="p">,</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">docs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">top</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
     <span class="n">cand</span><span class="o">=</span><span class="p">[</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">STOP</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">w</span><span class="p">)</span><span class="o">&gt;</span><span class="mi">3</span> <span class="ow">and</span> <span class="n">w</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">q</span><span class="o">.</span><span class="n">lower</span><span class="p">()]</span>
     <span class="k">return</span> <span class="n">q</span><span class="o">+</span><span class="s1">' '</span><span class="o">+</span><span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">w</span> <span class="k">for</span> <span class="n">w</span><span class="p">,</span><span class="n">_</span> <span class="ow">in</span> <span class="n">Counter</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span><span class="o">.</span><span class="n">most_common</span><span class="p">(</span><span class="n">add</span><span class="p">))</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">precision</span><span class="p">(</span><span class="n">idxs</span><span class="p">,</span><span class="n">topic</span><span class="p">):</span> <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idxs</span> <span class="k">if</span> <span class="n">topics</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">topic</span><span class="p">)</span><span class="o">/</span><span class="n">K</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">precision</span><span class="p">(</span><span class="n">idxs</span><span class="p">,</span><span class="n">topic</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idxs</span> <span class="k">if</span> <span class="n">topics</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">==</span><span class="n">topic</span><span class="p">)</span><span class="o">/</span><span class="n">K</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'per-query precision@4, baseline -&gt; PRF:'</span><span class="p">)</span>
 <span class="n">improved</span><span class="o">=</span><span class="n">regressed</span><span class="o">=</span><span class="mi">0</span>
 <span class="k">for</span> <span class="n">topic</span><span class="p">,</span><span class="n">q</span> <span class="ow">in</span> <span class="n">queries</span><span class="p">:</span>
     <span class="n">e</span><span class="o">=</span><span class="n">prf_expand</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
-    <span class="n">b</span><span class="o">=</span><span class="n">precision</span><span class="p">(</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">q</span><span class="p">),</span><span class="n">topic</span><span class="p">);</span> <span class="n">a</span><span class="o">=</span><span class="n">precision</span><span class="p">(</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">e</span><span class="p">),</span><span class="n">topic</span><span class="p">)</span>
+    <span class="n">b</span><span class="o">=</span><span class="n">precision</span><span class="p">(</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">q</span><span class="p">),</span><span class="n">topic</span><span class="p">)</span>
+    <span class="n">a</span><span class="o">=</span><span class="n">precision</span><span class="p">(</span><span class="n">retrieve_idx</span><span class="p">(</span><span class="n">e</span><span class="p">),</span><span class="n">topic</span><span class="p">)</span>
     <span class="n">flag</span><span class="o">=</span><span class="s1">'IMPROVED'</span> <span class="k">if</span> <span class="n">a</span><span class="o">&gt;</span><span class="n">b</span> <span class="k">else</span> <span class="p">(</span><span class="s1">'REGRESSED'</span> <span class="k">if</span> <span class="n">a</span><span class="o">&lt;</span><span class="n">b</span> <span class="k">else</span> <span class="s1">'same'</span><span class="p">)</span>
-    <span class="n">improved</span><span class="o">+=</span><span class="n">a</span><span class="o">&gt;</span><span class="n">b</span><span class="p">;</span> <span class="n">regressed</span><span class="o">+=</span><span class="n">a</span><span class="o">&lt;</span><span class="n">b</span>
+    <span class="n">improved</span><span class="o">+=</span><span class="n">a</span><span class="o">&gt;</span><span class="n">b</span>
+    <span class="n">regressed</span><span class="o">+=</span><span class="n">a</span><span class="o">&lt;</span><span class="n">b</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  [</span><span class="si">{</span><span class="n">topic</span><span class="si">:</span><span class="s1">5s</span><span class="si">}</span><span class="s1">] </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">  </span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="s1">   </span><span class="si">{</span><span class="n">q</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'          searched with: </span><span class="si">{</span><span class="n">e</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">improved </span><span class="si">{</span><span class="n">improved</span><span class="si">}</span><span class="s1">, regressed </span><span class="si">{</span><span class="n">regressed</span><span class="si">}</span><span class="s1">  (a regression is your required failure case)'</span><span class="p">)</span>
-<span class="c1"># TODO (you): Part 1. Add a re-ranking step over the retrieved candidates.</span>
-<span class="c1"># TODO (you): Part 2. Run this per-query before-and-after loop on your Week 5 query set, and state</span>
-<span class="c1"># which query types benefited and which did not.</span>
-<span class="c1"># TODO (you): Part 3. Explain why the transformation made a query worse. If no query regressed,</span>
-<span class="c1"># report that and explain why the transformation held across your set.</span>
 </pre></div>
 </div>
 </div>
@@ -7935,7 +7963,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="HyDE-(needs-a-Claude-sign-in)-and-submit">HyDE (needs a Claude sign-in) and submit<a class="anchor-link" href="#HyDE-(needs-a-Claude-sign-in)-and-submit">¶</a></h2><p>HyDE generates a hypothetical answer and retrieves on it. With a Claude sign-in it slots in where PRF is; without one it is skipped. Each query's hypothetical answer is generated once and reused, so every variant that calls <code>hyde</code> retrieves on the same text.</p>
+<h2 id="HyDE-(needs-a-Claude-sign-in)-and-submit">HyDE (needs a Claude sign-in) and submit<a class="anchor-link" href="#HyDE-(needs-a-Claude-sign-in)-and-submit">¶</a></h2><p>HyDE retrieves using a generated hypothetical answer. It can replace PRF; without Claude sign-in it is skipped. Repeated <code>hyde</code> calls reuse the answer for each <code>(model, query)</code>.</p>
+<p>Claude receives only the constructed prompt, with its tools, settings, MCP and skills disabled. <code>last_call()</code> reports the resolved model and usage. No API key is used.</p>
+<p>Submit a pull request with before/after deltas and a concrete cross-repository artifact made with a classmate. Use the Canvas rubric for grading criteria.</p>
 </div>
 </div>
 </div>
@@ -7947,13 +7977,10 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># HyDE calls Claude through Claude Code, signed in with your own Claude Pro account; no API key is</span>
-<span class="c1"># used. cosc650_core runs each call from an empty temporary folder with Claude Code's tools,</span>
-<span class="c1"># settings, MCP servers and skills turned off, so the model sees only the prompt below and none of</span>
-<span class="c1"># the files in your repository. last_call() reports the exact model ID that answered.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span><span class="p">,</span> <span class="n">DEFAULT_MODEL</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span><span class="p">,</span> <span class="n">DEFAULT_MODEL</span>
 
-<span class="n">_hyde_cache</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># (model, query) -&gt; generated answer, so reruns and variants reuse one generation</span>
+<span class="n">_hyde_cache</span> <span class="o">=</span> <span class="p">{}</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">hyde</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">DEFAULT_MODEL</span><span class="p">):</span>
     <span class="k">if</span> <span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_hyde_cache</span><span class="p">:</span>
         <span class="n">out</span> <span class="o">=</span> <span class="n">chat</span><span class="p">([{</span><span class="s1">'role'</span><span class="p">:</span><span class="s1">'user'</span><span class="p">,</span><span class="s1">'content'</span><span class="p">:</span><span class="s1">'Write a one-sentence answer to: '</span><span class="o">+</span><span class="n">q</span><span class="p">}],</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">)</span>
@@ -7961,11 +7988,10 @@ a.anchor-link {
             <span class="k">return</span> <span class="s1">'[CLAUDE-NOT-SIGNED-IN] sign in to Claude Code, or add the CLAUDE_CODE_OAUTH_TOKEN Colab secret, to generate a hypothetical answer, then embed and retrieve on it'</span>
         <span class="n">_hyde_cache</span><span class="p">[(</span><span class="n">model</span><span class="p">,</span> <span class="n">q</span><span class="p">)]</span> <span class="o">=</span> <span class="n">out</span>
     <span class="k">return</span> <span class="n">_hyde_cache</span><span class="p">[(</span><span class="n">model</span><span class="p">,</span> <span class="n">q</span><span class="p">)]</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="n">hyde</span><span class="p">(</span><span class="s1">'how do indexes speed up reads'</span><span class="p">))</span>
 <span class="k">if</span> <span class="n">ready</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>  <span class="c1"># the model that answered, its token counts and its number of turns</span>
-<span class="c1"># Submit: PR with before/after deltas + a concrete cross-repo artifact with a classmate.</span>
-<span class="c1"># Use the rubric attached to the Canvas assignment for grading criteria and point values.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>

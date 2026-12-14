@@ -7802,8 +7802,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-8-(starter):-Integrated-LLM-System-(capstone)">Week 8 (starter): Integrated LLM System (capstone)<a class="anchor-link" href="#Week-8-(starter):-Integrated-LLM-System-(capstone)">¶</a></h1><p>A small skeleton that integrates three techniques you already built: retrieval (Week 5), a tool with routing (Week 4), and a grounded prompt (Week 3). Orchestration runs in your notebook runtime; synthesis and the LLM-as-judge call Claude through your Claude Pro sign-in and report CLAUDE-NOT-SIGNED-IN when access is unavailable. <strong>Reuse your own components</strong>; this is a starting frame, not the finished system. Cells marked <strong>TODO (you)</strong> are yours.</p>
-<p>Run cell 1 first to install <code>sentence-transformers</code>, <code>faiss-cpu</code> and the published <code>cosc-650-core</code> package and report its version and import location. In Colab it also installs Claude Code and reads the <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret with notebook access. Local Jupyter uses your existing sign-in. Save the executed notebook, answer/judge records and required supporting files to GitHub before disconnecting.</p>
+<h1 id="Week-8-(starter):-Integrated-LLM-System-(capstone)">Week 8 (starter): Integrated LLM System (capstone)<a class="anchor-link" href="#Week-8-(starter):-Integrated-LLM-System-(capstone)">¶</a></h1><p>Integrate your own retrieval from Week 5, tool routing from Week 4 and grounded prompting from Week 3. Replace the supplied skeleton's components and complete each <strong>TODO (you)</strong>. The judge is yours to add.</p>
+<p>Run setup first. Colab needs notebook access to <code>CLAUDE_CODE_OAUTH_TOKEN</code>; local Jupyter uses your Claude Code sign-in. Orchestration runs locally; synthesis needs your Claude Pro sign-in and reports <code>CLAUDE-NOT-SIGNED-IN</code> without it.</p>
+<p>Save your executed notebook, answer/judge records and supporting files to GitHub before disconnecting.</p>
 </div>
 </div>
 </div>
@@ -7816,6 +7817,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
 <span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
     <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
@@ -7835,10 +7837,22 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers faiss-cpu
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=reuse-components-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Part-1:-Reuse-your-components">Part 1: Reuse your components<a class="anchor-link" href="#Part-1:-Reuse-your-components">¶</a></h2><p><strong>TODO (you):</strong> replace the toy corpus and pipeline with your own. Adapt routing to your tool: the example's keyword rule can misroute documentation questions containing "how many" or "per". Keep <code>.hf_cache/</code> out of Git.</p>
 </div>
 </div>
 </div>
@@ -7856,27 +7870,46 @@ a.anchor-link {
 <span class="kn">import</span><span class="w"> </span><span class="nn">faiss</span>
 <span class="n">embedder</span><span class="o">=</span><span class="n">SentenceTransformer</span><span class="p">(</span><span class="s1">'sentence-transformers/all-MiniLM-L6-v2'</span><span class="p">)</span>
 
-<span class="c1"># technique 1: retrieval. TODO (you): swap in your real corpus / pipeline.</span>
 <span class="n">DOC</span><span class="o">=</span><span class="s1">'''Orbit listens on port 7700. Storage is an LSM-tree. Replication factor defaults to 3.</span><span class="se">\n</span><span class="s1">Max value size is 16 MB. A batch holds at most 1000 operations. Clients use API tokens.'''</span>
 <span class="n">chunks</span><span class="o">=</span><span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">DOC</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
 <span class="n">cvec</span><span class="o">=</span><span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
-<span class="n">index</span><span class="o">=</span><span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">cvec</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">cvec</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">qe</span><span class="o">=</span><span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">q</span><span class="p">],</span><span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">);</span> <span class="k">return</span> <span class="p">[</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">qe</span><span class="p">,</span><span class="n">k</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span>
+<span class="n">index</span><span class="o">=</span><span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">cvec</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">cvec</span><span class="p">)</span>
 
-<span class="c1"># technique 2: a tool + router</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="n">qe</span><span class="o">=</span><span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">q</span><span class="p">],</span><span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="p">[</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">qe</span><span class="p">,</span><span class="n">k</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]]</span>
+
 <span class="n">_OPS</span><span class="o">=</span><span class="p">{</span><span class="n">ast</span><span class="o">.</span><span class="n">Add</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Sub</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Mult</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Div</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Pow</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">pow</span><span class="p">}</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_ev</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Constant</span><span class="p">):</span> <span class="k">return</span> <span class="n">n</span><span class="o">.</span><span class="n">value</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">):</span> <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_ev</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">left</span><span class="p">),</span><span class="n">_ev</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">Constant</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">n</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_ev</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">left</span><span class="p">),</span><span class="n">_ev</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'arithmetic only'</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">expr</span><span class="p">):</span> <span class="k">return</span> <span class="n">_ev</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span><span class="n">mode</span><span class="o">=</span><span class="s1">'eval'</span><span class="p">)</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
-<span class="c1"># This keyword router is a toy. 'how many' and 'per ' also appear in document questions</span>
-<span class="c1"># ('how many sessions are in the first six months?'), and those get sent to the tool path. Route on what your own tool needs.</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">q</span><span class="p">):</span> <span class="k">return</span> <span class="s1">'tool'</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">q</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'how many'</span><span class="p">,</span><span class="s1">'fit'</span><span class="p">,</span><span class="s1">'calculate'</span><span class="p">,</span><span class="s1">'per '</span><span class="p">])</span> <span class="k">else</span> <span class="s1">'rag'</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">expr</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_ev</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">expr</span><span class="p">,</span><span class="n">mode</span><span class="o">=</span><span class="s1">'eval'</span><span class="p">)</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">q</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s1">'tool'</span> <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">w</span> <span class="ow">in</span> <span class="n">q</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">'how many'</span><span class="p">,</span><span class="s1">'fit'</span><span class="p">,</span><span class="s1">'calculate'</span><span class="p">,</span><span class="s1">'per '</span><span class="p">])</span> <span class="k">else</span> <span class="s1">'rag'</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'components ready: retrieval, calculator tool, router'</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=grounded-synthesis">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Build the grounded prompt from retrieved context and the tool result. <code>MODEL</code> selects a Claude Code alias; <code>last_call()</code> reports the resolved model ID. Missing sign-in returns a notice.</p>
 </div>
 </div>
 </div>
@@ -7888,21 +7921,26 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># technique 3: grounded prompt + synthesis (guarded)</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">claude</span>   <span class="c1"># sends each request through Claude Code (claude -p) on your Claude Pro sign-in</span>
-<span class="n">MODEL</span><span class="o">=</span><span class="s1">'sonnet'</span>   <span class="c1"># a Claude Code model alias; claude.last_call() reports the model ID it resolved to</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">claude</span>
+
+<span class="n">MODEL</span><span class="o">=</span><span class="s1">'sonnet'</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">claude_chat</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">MODEL</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">claude</span><span class="o">.</span><span class="n">chat</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">)</span>   <span class="c1"># None when Claude Code is not signed in</span>
+    <span class="k">return</span> <span class="n">claude</span><span class="o">.</span><span class="n">chat</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">assistant</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">tool_expr</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="n">path</span><span class="o">=</span><span class="n">route</span><span class="p">(</span><span class="n">q</span><span class="p">);</span> <span class="n">ctx</span><span class="o">=</span><span class="n">retrieve</span><span class="p">(</span><span class="n">q</span><span class="p">);</span> <span class="n">tool</span><span class="o">=</span><span class="n">calculator</span><span class="p">(</span><span class="n">tool_expr</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">path</span><span class="o">==</span><span class="s1">'tool'</span> <span class="ow">and</span> <span class="n">tool_expr</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="n">path</span><span class="o">=</span><span class="n">route</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+    <span class="n">ctx</span><span class="o">=</span><span class="n">retrieve</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+    <span class="n">tool</span><span class="o">=</span><span class="n">calculator</span><span class="p">(</span><span class="n">tool_expr</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">path</span><span class="o">==</span><span class="s1">'tool'</span> <span class="ow">and</span> <span class="n">tool_expr</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
     <span class="n">prompt</span><span class="o">=</span><span class="s1">'Answer from the context and tool result only.</span><span class="se">\n</span><span class="s1">Context:</span><span class="se">\n</span><span class="s1">- '</span><span class="o">+</span><span class="s1">'</span><span class="se">\n</span><span class="s1">- '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span><span class="o">+</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Tool result: </span><span class="si">{</span><span class="n">tool</span><span class="si">}</span><span class="s1">'</span> <span class="k">if</span> <span class="n">tool</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span><span class="o">+</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Question: </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="se">\n</span><span class="s1">Answer:'</span>
     <span class="n">out</span><span class="o">=</span><span class="n">claude_chat</span><span class="p">([{</span><span class="s1">'role'</span><span class="p">:</span><span class="s1">'user'</span><span class="p">,</span><span class="s1">'content'</span><span class="p">:</span><span class="n">prompt</span><span class="p">}])</span>
     <span class="k">return</span> <span class="p">{</span><span class="s1">'route'</span><span class="p">:</span><span class="n">path</span><span class="p">,</span><span class="s1">'tool'</span><span class="p">:</span><span class="n">tool</span><span class="p">,</span><span class="s1">'answer'</span><span class="p">:</span> <span class="n">out</span> <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">'[CLAUDE-NOT-SIGNED-IN] grounded prompt built; sign in to Claude Code, or add the CLAUDE_CODE_OAUTH_TOKEN Colab secret, to synthesize'</span><span class="p">}</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">assistant</span><span class="p">(</span><span class="s1">'what port does orbit use'</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">assistant</span><span class="p">(</span><span class="s1">'how many 16MB values fit in 1024MB'</span><span class="p">,</span> <span class="n">tool_expr</span><span class="o">=</span><span class="s1">'1024/16'</span><span class="p">))</span>
-<span class="k">if</span> <span class="n">claude</span><span class="o">.</span><span class="n">ready</span><span class="p">():</span> <span class="nb">print</span><span class="p">(</span><span class="s1">'model:'</span><span class="p">,</span> <span class="n">claude</span><span class="o">.</span><span class="n">last_call</span><span class="p">()[</span><span class="s1">'resolved_model'</span><span class="p">])</span>
+<span class="k">if</span> <span class="n">claude</span><span class="o">.</span><span class="n">ready</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'model:'</span><span class="p">,</span> <span class="n">claude</span><span class="o">.</span><span class="n">last_call</span><span class="p">()[</span><span class="s1">'resolved_model'</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -7915,7 +7953,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-2:-Evaluate-(model-free-metrics-+-guarded-judge)">Part 2: Evaluate (model-free metrics + guarded judge)<a class="anchor-link" href="#Part-2:-Evaluate-(model-free-metrics-+-guarded-judge)">¶</a></h2><p>Routing accuracy and answer-grounding are measurable without the model. The LLM-as-judge pass is guarded.</p>
+<h2 id="Part-2:-Evaluate-(model-free-metrics-+-guarded-judge)">Part 2: Evaluate (model-free metrics + guarded judge)<a class="anchor-link" href="#Part-2:-Evaluate-(model-free-metrics-+-guarded-judge)">¶</a></h2><p>The provided routing and grounding checks need no model.</p>
+<p><strong>TODO (you):</strong> add the LLM-as-judge pass, keep it to 10 to 20 cases and report its scores. The judge needs model access.</p>
 </div>
 </div>
 </div>
@@ -7935,7 +7974,6 @@ a.anchor-link {
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'routing accuracy </span><span class="si">{</span><span class="n">route_ok</span><span class="si">:</span><span class="s1">.0%</span><span class="si">}</span><span class="s1">, answer-grounding </span><span class="si">{</span><span class="n">ground</span><span class="si">:</span><span class="s1">.0%</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">claude</span><span class="o">.</span><span class="n">ready</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'[CLAUDE-NOT-SIGNED-IN] the LLM-as-judge pass needs Claude Code signed in, or the CLAUDE_CODE_OAUTH_TOKEN Colab secret; judge 10 to 20 cases when enabled.'</span><span class="p">)</span>
-<span class="c1"># TODO (you): add the LLM-as-judge pass and report its scores.</span>
 </pre></div>
 </div>
 </div>
@@ -7948,7 +7986,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-3-and-4:-failure,-submit,-curate">Part 3 and 4: failure, submit, curate<a class="anchor-link" href="#Part-3-and-4:-failure,-submit,-curate">¶</a></h2><p><strong>TODO (you):</strong> show one failure of the integrated system, trace it to a component, and mitigate. Write a README documenting the architecture and technique choices, then curate the repo as your portfolio piece. Rubric (200 points): integration by reuse (60), evaluation incl judge (50), failure traced (30), README (40), portfolio curation (20). The capstone counts twice a 100-point weekly assignment within the Assignments group.</p>
+<h2 id="Part-3-and-4:-failure,-submit,-curate">Part 3 and 4: failure, submit, curate<a class="anchor-link" href="#Part-3-and-4:-failure,-submit,-curate">¶</a></h2><p><strong>TODO (you):</strong> show one integrated-system failure, trace it to a component and mitigate it. Document the architecture and technique choices in your README, then curate the repository as your portfolio piece.</p>
+<p>Use the Canvas rubric for the 200-point breakdown. The capstone counts twice a 100-point weekly assignment within the Assignments group.</p>
 </div>
 </div>
 </div>

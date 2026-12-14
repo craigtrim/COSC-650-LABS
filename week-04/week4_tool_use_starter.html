@@ -7802,8 +7802,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-4-(starter):-Multi-Tool-Assistant">Week 4 (starter): Multi-Tool Assistant<a class="anchor-link" href="#Week-4-(starter):-Multi-Tool-Assistant">¶</a></h1><p>Everything below runs without a Claude sign-in. The three tools, the validator, the dispatcher, and the dispatch loop are a <strong>worked example</strong> in a toy domain (arithmetic and unit conversion), driven by a scripted list of tool calls. They are the reference, not your submission.</p>
-<p>Build your assistant in a domain you choose. The <strong>TODO (you)</strong> comments cover Parts 1 to 4; Part 5 is the submission checklist. The example uses only the Python standard library. For your model loop, cell 1 installs the published <code>cosc-650-core</code> package and reports its version and import location. In Colab it also installs Claude Code and reads the <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret with notebook access; local Jupyter uses your existing sign-in. Its <code>chat_with_tools()</code> sends one turn to Claude through your Claude Pro sign-in and returns the tool calls Claude asks for. It never runs a tool; your loop does. Signing in alone does not enable live calls. Save your code and results to GitHub before disconnecting.</p>
+<h1 id="Week-4-(starter):-Multi-Tool-Assistant">Week 4 (starter): Multi-Tool Assistant<a class="anchor-link" href="#Week-4-(starter):-Multi-Tool-Assistant">¶</a></h1><p>Build a tool-using assistant for a domain you choose. The arithmetic and unit-conversion examples below use scripted calls; they are references, not your submission.</p>
+<p>Run setup first. In Colab, enable notebook access to the <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret; local Jupyter uses your Claude Code sign-in. Signing in does not turn the scripted example into a live model loop.</p>
+<p>Complete the <strong>TODO (you)</strong> tasks and save your code and results to GitHub before disconnecting. The Canvas assignment contains the rubric.</p>
 </div>
 </div>
 </div>
@@ -7816,6 +7817,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
 <span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
     <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
@@ -7834,6 +7836,7 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q --upgrade cosc-650-core
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </pre></div>
@@ -7851,14 +7854,25 @@ a.anchor-link {
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">ast</span><span class="o">,</span><span class="w"> </span><span class="nn">operator</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat_with_tools</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span>
+
 <span class="n">SIGNED_IN</span> <span class="o">=</span> <span class="n">ready</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Claude signed in:'</span><span class="p">,</span> <span class="n">SIGNED_IN</span><span class="p">)</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">SIGNED_IN</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'[CLAUDE-NOT-SIGNED-IN] sign in to Claude Code, or add the CLAUDE_CODE_OAUTH_TOKEN Colab secret, to run your model loop'</span><span class="p">)</span>
-<span class="c1"># The scripted loop below runs either way. Wiring the live model call is yours (Part 1).</span>
-<span class="c1"># last_call() reports the model ID and token use of the most recent call.</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=tool-schemas-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Part-1:-Define-your-tools">Part 1: Define your tools<a class="anchor-link" href="#Part-1:-Define-your-tools">¶</a></h2><p><strong>TODO (you):</strong> replace the three example tools with tools for your domain. Specify types, required fields and enums for closed value sets. Pass each schema to <code>chat_with_tools</code> as <code>{'type': 'function', 'function': schema}</code>.</p>
+<p>Use <code>last_call()</code> to record the model ID and token use of your live calls.</p>
 </div>
 </div>
 </div>
@@ -7870,9 +7884,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Local function definitions with JSON schemas. chat_with_tools() takes each one wrapped as</span>
-<span class="c1"># {'type': 'function', 'function': &lt;one of these dicts&gt;}.</span>
-<span class="n">TOOLS</span> <span class="o">=</span> <span class="p">[</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">TOOLS</span> <span class="o">=</span> <span class="p">[</span>
   <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'calculator'</span><span class="p">,</span><span class="s1">'description'</span><span class="p">:</span><span class="s1">'Evaluate a basic arithmetic expression.'</span><span class="p">,</span>
    <span class="s1">'parameters'</span><span class="p">:{</span><span class="s1">'type'</span><span class="p">:</span><span class="s1">'object'</span><span class="p">,</span><span class="s1">'properties'</span><span class="p">:{</span><span class="s1">'expression'</span><span class="p">:{</span><span class="s1">'type'</span><span class="p">:</span><span class="s1">'string'</span><span class="p">}},</span><span class="s1">'required'</span><span class="p">:[</span><span class="s1">'expression'</span><span class="p">],</span><span class="s1">'additionalProperties'</span><span class="p">:</span><span class="kc">False</span><span class="p">}},</span>
   <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'unit_convert'</span><span class="p">,</span><span class="s1">'description'</span><span class="p">:</span><span class="s1">'Convert a length between units.'</span><span class="p">,</span>
@@ -7882,11 +7894,23 @@ a.anchor-link {
   <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'run_python'</span><span class="p">,</span><span class="s1">'description'</span><span class="p">:</span><span class="s1">'Run a single allowlisted arithmetic expression (guarded code-runner).'</span><span class="p">,</span>
    <span class="s1">'parameters'</span><span class="p">:{</span><span class="s1">'type'</span><span class="p">:</span><span class="s1">'object'</span><span class="p">,</span><span class="s1">'properties'</span><span class="p">:{</span><span class="s1">'expression'</span><span class="p">:{</span><span class="s1">'type'</span><span class="p">:</span><span class="s1">'string'</span><span class="p">}},</span><span class="s1">'required'</span><span class="p">:[</span><span class="s1">'expression'</span><span class="p">],</span><span class="s1">'additionalProperties'</span><span class="p">:</span><span class="kc">False</span><span class="p">}},</span>
 <span class="p">]</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'tools:'</span><span class="p">,</span> <span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">TOOLS</span><span class="p">])</span>
-<span class="c1"># TODO (you), Part 1: replace these three with tools for a domain you pick. Keep the constraint</span>
-<span class="c1"># discipline: enums where the value set is closed, required fields, explicit types.</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=guard-execution-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Part-2:-Guard-execution">Part 2: Guard execution<a class="anchor-link" href="#Part-2:-Guard-execution">¶</a></h2><p>The provided runner permits arithmetic and rejects names, calls, imports and attributes. It has no time limit or complete pre-execution check.</p>
+<p><strong>TODO (you):</strong> check the entire input against an allowlist and enforce a time limit before connecting model-generated inputs. Even arithmetic can exhaust resources. State your filesystem, network and process restrictions.</p>
+<p>Extend <code>validate</code> for your schema types; the example handles flat strings and numbers. The dispatcher rejects outputs that cannot be serialized as JSON.</p>
 </div>
 </div>
 </div>
@@ -7898,43 +7922,67 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Arithmetic-only interpreter. The full pre-execution check and time limit are TODOs (Part 2).</span>
-<span class="n">_OPS</span> <span class="o">=</span> <span class="p">{</span><span class="n">ast</span><span class="o">.</span><span class="n">Add</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Sub</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Mult</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Div</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Pow</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">pow</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">USub</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">neg</span><span class="p">}</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">_OPS</span> <span class="o">=</span> <span class="p">{</span><span class="n">ast</span><span class="o">.</span><span class="n">Add</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Sub</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">sub</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Mult</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Div</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">truediv</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Pow</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">pow</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">USub</span><span class="p">:</span><span class="n">operator</span><span class="o">.</span><span class="n">neg</span><span class="p">}</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_safe</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Constant</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">):</span> <span class="k">return</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">):</span> <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">UnaryOp</span><span class="p">):</span> <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">operand</span><span class="p">))</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'only arithmetic is allowed'</span><span class="p">)</span>   <span class="c1"># blocks names, calls, imports, attributes</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">expression</span><span class="p">):</span> <span class="k">return</span> <span class="n">_safe</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'eval'</span><span class="p">)</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Constant</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span><span class="nb">float</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">node</span><span class="o">.</span><span class="n">value</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">left</span><span class="p">),</span> <span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">right</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">UnaryOp</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_OPS</span><span class="p">[</span><span class="nb">type</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">op</span><span class="p">)](</span><span class="n">_safe</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">operand</span><span class="p">))</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'only arithmetic is allowed'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">calculator</span><span class="p">(</span><span class="n">expression</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_safe</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">expression</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'eval'</span><span class="p">)</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
+
 <span class="n">_M</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'m'</span><span class="p">:</span><span class="mf">1.0</span><span class="p">,</span><span class="s1">'km'</span><span class="p">:</span><span class="mf">1000.0</span><span class="p">,</span><span class="s1">'mi'</span><span class="p">:</span><span class="mf">1609.344</span><span class="p">,</span><span class="s1">'ft'</span><span class="p">:</span><span class="mf">0.3048</span><span class="p">}</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">unit_convert</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">from_unit</span><span class="p">,</span> <span class="n">to_unit</span><span class="p">):</span> <span class="k">return</span> <span class="n">value</span><span class="o">*</span><span class="n">_M</span><span class="p">[</span><span class="n">from_unit</span><span class="p">]</span><span class="o">/</span><span class="n">_M</span><span class="p">[</span><span class="n">to_unit</span><span class="p">]</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">run_python</span><span class="p">(</span><span class="n">expression</span><span class="p">):</span> <span class="k">return</span> <span class="n">calculator</span><span class="p">(</span><span class="n">expression</span><span class="p">)</span>   <span class="c1"># guarded: same arithmetic-only evaluator</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">unit_convert</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">from_unit</span><span class="p">,</span> <span class="n">to_unit</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">value</span><span class="o">*</span><span class="n">_M</span><span class="p">[</span><span class="n">from_unit</span><span class="p">]</span><span class="o">/</span><span class="n">_M</span><span class="p">[</span><span class="n">to_unit</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_python</span><span class="p">(</span><span class="n">expression</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">calculator</span><span class="p">(</span><span class="n">expression</span><span class="p">)</span>
+
 <span class="n">IMPL</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'calculator'</span><span class="p">:</span><span class="n">calculator</span><span class="p">,</span><span class="s1">'unit_convert'</span><span class="p">:</span><span class="n">unit_convert</span><span class="p">,</span><span class="s1">'run_python'</span><span class="p">:</span><span class="n">run_python</span><span class="p">}</span>
 
-<span class="k">class</span><span class="w"> </span><span class="nc">ToolArgError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span> <span class="k">pass</span>
-<span class="c1"># Validates the flat string/number schemas above. Extend this for your own schema types.</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ToolArgError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+    <span class="k">pass</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">validate</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
     <span class="n">spec</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">t</span><span class="p">[</span><span class="s1">'parameters'</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">TOOLS</span> <span class="k">if</span> <span class="n">t</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span><span class="o">==</span><span class="n">name</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'unknown tool: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="s1">'arguments must be a JSON object'</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'unknown tool: </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="s1">'arguments must be a JSON object'</span><span class="p">)</span>
+
     <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'required'</span><span class="p">,[]):</span>
-        <span class="k">if</span> <span class="n">r</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'missing required field: </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">r</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">args</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'missing required field: </span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
     <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">p</span> <span class="o">=</span> <span class="n">spec</span><span class="p">[</span><span class="s1">'properties'</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'unexpected field: </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">p</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'unexpected field: </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'string'</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be a string'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be a string'</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">p</span><span class="p">[</span><span class="s1">'type'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'number'</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be a number (not a boolean)'</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">):</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be finite'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be a number (not a boolean)'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1"> must be finite'</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'extend validate() to support schema type: </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-        <span class="k">if</span> <span class="s1">'enum'</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'enum'</span><span class="p">]:</span> <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">=</span><span class="si">{</span><span class="n">v</span><span class="si">!r}</span><span class="s1"> not in </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"enum"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s1">'enum'</span> <span class="ow">in</span> <span class="n">p</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s1">'enum'</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="n">ToolArgError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">=</span><span class="si">{</span><span class="n">v</span><span class="si">!r}</span><span class="s1"> not in </span><span class="si">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"enum"</span><span class="p">]</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">dispatch</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">validate</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
         <span class="n">output</span> <span class="o">=</span> <span class="n">IMPL</span><span class="p">[</span><span class="n">name</span><span class="p">](</span><span class="o">**</span><span class="n">args</span><span class="p">)</span>
-        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># Reject results the model cannot receive as JSON.</span>
+        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span><span class="s1">'ok'</span><span class="p">:</span><span class="kc">True</span><span class="p">,</span><span class="s1">'tool'</span><span class="p">:</span><span class="n">name</span><span class="p">,</span><span class="s1">'output'</span><span class="p">:</span><span class="n">output</span><span class="p">}</span>
     <span class="k">except</span> <span class="n">ToolArgError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{</span><span class="s1">'ok'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span><span class="s1">'tool'</span><span class="p">:</span><span class="n">name</span><span class="p">,</span><span class="s1">'error_type'</span><span class="p">:</span><span class="s1">'invalid_arguments'</span><span class="p">,</span><span class="s1">'message'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)}</span>
@@ -7942,10 +7990,6 @@ a.anchor-link {
         <span class="k">return</span> <span class="p">{</span><span class="s1">'ok'</span><span class="p">:</span><span class="kc">False</span><span class="p">,</span><span class="s1">'tool'</span><span class="p">:</span><span class="n">name</span><span class="p">,</span><span class="s1">'error_type'</span><span class="p">:</span><span class="s1">'execution_error'</span><span class="p">,</span><span class="s1">'message'</span><span class="p">:</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)}</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'happy path:'</span><span class="p">,</span> <span class="n">dispatch</span><span class="p">(</span><span class="s1">'calculator'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'expression'</span><span class="p">:</span><span class="s1">'3*(4+1)'</span><span class="p">}))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'guarded:'</span><span class="p">,</span> <span class="n">dispatch</span><span class="p">(</span><span class="s1">'run_python'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'expression'</span><span class="p">:</span><span class="s1">'__import__("os").system("echo hi")'</span><span class="p">}))</span>
-<span class="c1"># TODO (you), Part 2: run_python shares the arithmetic interpreter above; it has no time limit.</span>
-<span class="c1"># For your code-runner, check the whole input against an allowlist before evaluation and</span>
-<span class="c1"># enforce a time limit before connecting model-generated inputs. Arithmetic can exhaust resources.</span>
-<span class="c1"># State what your guard permits and what it blocks: filesystem, network, process execution.</span>
 </pre></div>
 </div>
 </div>
@@ -7958,7 +8002,10 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Parts-1,-3,-and-4:-dispatch,-evaluation,-and-recovery">Parts 1, 3, and 4: dispatch, evaluation, and recovery<a class="anchor-link" href="#Parts-1,-3,-and-4:-dispatch,-evaluation,-and-recovery">¶</a></h2><p>The list below sends an invalid unit, then retries the same conversion with a valid unit. Both calls are scripted. No model chooses these calls or reads the errors, even when Claude is signed in. Use this dispatch example to build your model loop, then evaluate your own tools and document a failure with recovery.</p>
+<h2 id="Parts-1,-3,-and-4:-dispatch,-evaluation,-and-recovery">Parts 1, 3, and 4: dispatch, evaluation, and recovery<a class="anchor-link" href="#Parts-1,-3,-and-4:-dispatch,-evaluation,-and-recovery">¶</a></h2><p>The invalid-unit call and corrected retry below are scripted; no model chooses them or reads their errors.</p>
+<p><strong>TODO (you), Part 1:</strong> call <code>chat_with_tools(messages, tools)</code>, execute its tool calls and return <code>tool</code> messages with matching call IDs. Repeat until Claude answers. Your loop executes the tools; the adapter does not.</p>
+<p><strong>TODO (you), Part 3:</strong> run at least three queries covering every tool. Include a two-tool sequence where the second uses the first result, and show the call logs.</p>
+<p><strong>TODO (you), Part 4:</strong> show a real model-call failure with its schema, bad call, cause and successful recovery. Explain whether a schema change, description or retry fixed it.</p>
 </div>
 </div>
 </div>
@@ -7971,8 +8018,8 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">scripted</span> <span class="o">=</span> <span class="p">[</span>
-  <span class="p">(</span><span class="s1">'unit_convert'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'value'</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="s1">'from_unit'</span><span class="p">:</span><span class="s1">'klicks'</span><span class="p">,</span><span class="s1">'to_unit'</span><span class="p">:</span><span class="s1">'mi'</span><span class="p">}),</span>  <span class="c1"># scripted invalid enum</span>
-  <span class="p">(</span><span class="s1">'unit_convert'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'value'</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="s1">'from_unit'</span><span class="p">:</span><span class="s1">'km'</span><span class="p">,</span><span class="s1">'to_unit'</span><span class="p">:</span><span class="s1">'mi'</span><span class="p">}),</span>  <span class="c1"># scripted corrected retry</span>
+  <span class="p">(</span><span class="s1">'unit_convert'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'value'</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="s1">'from_unit'</span><span class="p">:</span><span class="s1">'klicks'</span><span class="p">,</span><span class="s1">'to_unit'</span><span class="p">:</span><span class="s1">'mi'</span><span class="p">}),</span>
+  <span class="p">(</span><span class="s1">'unit_convert'</span><span class="p">,</span> <span class="p">{</span><span class="s1">'value'</span><span class="p">:</span><span class="mi">10</span><span class="p">,</span><span class="s1">'from_unit'</span><span class="p">:</span><span class="s1">'km'</span><span class="p">,</span><span class="s1">'to_unit'</span><span class="p">:</span><span class="s1">'mi'</span><span class="p">}),</span>
   <span class="p">(</span><span class="s1">'calculator'</span><span class="p">,</span>   <span class="p">{</span><span class="s1">'expression'</span><span class="p">:</span><span class="s1">'2**10'</span><span class="p">}),</span>
   <span class="p">(</span><span class="s1">'run_python'</span><span class="p">,</span>   <span class="p">{</span><span class="s1">'expression'</span><span class="p">:</span><span class="s1">'6*7'</span><span class="p">}),</span>
 <span class="p">]</span>
@@ -7980,13 +8027,6 @@ a.anchor-link {
     <span class="n">r</span> <span class="o">=</span> <span class="n">dispatch</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
     <span class="n">tag</span> <span class="o">=</span> <span class="s1">'OK '</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s1">'ok'</span><span class="p">]</span> <span class="k">else</span> <span class="s1">'ERR'</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s1">] </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">(</span><span class="si">{</span><span class="n">args</span><span class="si">}</span><span class="s1">) -&gt; </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-<span class="c1"># TODO (you), Part 1: send the tools and query to Claude with chat_with_tools(messages, tools),</span>
-<span class="c1"># execute its tool calls, return the results with matching call IDs as 'tool' messages, and</span>
-<span class="c1"># call it again until Claude gives an answer. chat_with_tools() never runs a tool; your loop does.</span>
-<span class="c1"># TODO (you), Part 3: run at least three queries covering every tool. Include a query that</span>
-<span class="c1"># needs two tools in sequence, where the second uses the first result. Show the call logs.</span>
-<span class="c1"># TODO (you), Part 4: find a real failure in your own model's calls. Show the schema, bad</span>
-<span class="c1"># call, cause, and successful recovery. Explain whether a schema change, description, or retry fixed it.</span>
 </pre></div>
 </div>
 </div>
@@ -7999,7 +8039,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Open a pull request with your schema design write-up, a link to your notebook, and a link to an issue documenting the failure and recovery. Describe your code-runner's allowlist, time limit, and blocked operations. Rubric: schemas (20), loop including a two-step sequence (25), guarded code-runner (20), failure with recovery (20), PR hygiene (15).</p>
+<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Open one pull request with your schema design, a notebook link and a linked failure/recovery issue. Document the runner's allowlist, time limit and blocked operations.</p>
 </div>
 </div>
 </div>

@@ -7802,16 +7802,10 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-3-(starter):-Prompts-as-Engineering-Artifacts">Week 3 (starter): Prompts as Engineering Artifacts<a class="anchor-link" href="#Week-3-(starter):-Prompts-as-Engineering-Artifacts">¶</a></h1><p>Everything below runs without a Claude sign-in. The support-ticket task, its two prompts, the ten test cases, the two metrics, and the scoring harness are a <strong>worked example</strong> that shows the harness running end to end. Without a sign-in, the model calls return canned fixture answers and every result line is labeled <strong>FIXTURE DEMONSTRATION</strong>. Those numbers show that the scoring works; they are not measurements of a prompt edit. To run the prompts against Claude, sign in to Claude Code with your Claude Pro account. In Colab, add the token that <code>claude setup-token</code> prints on your own computer as a secret named <code>CLAUDE_CODE_OAUTH_TOKEN</code> and give this notebook access to it; cell 1 installs Claude Code and reads the secret. The Canvas page Claude Pro and Notebook Access has the steps.</p>
-<p>The <strong>TODO (you)</strong> markers map to the rubric lines:</p>
-<ul>
-<li><strong>Part 1, Structured Prompt (20):</strong> a system message, at least three few-shot examples, and chain-of-thought scaffolding for the reasoning task you choose. The two example prompts are one-line strings and do not meet this line.</li>
-<li><strong>Part 1, Versioned Prompt Files (15):</strong> each prompt version stored as its own file in your repository.</li>
-<li><strong>Part 2, Test Suite (25):</strong> at least ten input and expected-output pairs, scored with both the exact-match and the semantic metric.</li>
-<li><strong>Parts 3 and 4, Demonstrated Tradeoff (25):</strong> a case your edit improved and a case it regressed, with metric numbers for both versions, or a measured no-regression result with an explanation.</li>
-<li><strong>Part 5, Pull Request Hygiene (15):</strong> the submission checklist at the end of this notebook.</li>
-</ul>
-<p>Run cell 1 first. It installs the published <code>cosc-650-core</code> package and <code>sentence-transformers</code>, reports the package version and import location, and in Colab installs Claude Code and reads your notebook Secret. Local Jupyter uses your existing Claude Code sign-in. The embedding model downloads when its cell runs. A full live run makes 20 model calls (ten cases, two prompt versions), and they count against your Claude Pro usage limits. Save the executed work to your GitHub branch before disconnecting.</p>
+<h1 id="Week-3-(starter):-Prompts-as-Engineering-Artifacts">Week 3 (starter): Prompts as Engineering Artifacts<a class="anchor-link" href="#Week-3-(starter):-Prompts-as-Engineering-Artifacts">¶</a></h1><p>Compare two prompt versions using exact-match and semantic scores. Replace the support-ticket worked example with your own reasoning task and test cases. The Canvas assignment contains the rubric.</p>
+<p>Run setup first. Local Jupyter uses your Claude Code sign-in. In Colab, save the token from <code>claude setup-token</code> as <code>CLAUDE_CODE_OAUTH_TOKEN</code> and enable notebook access; see Claude Pro and Notebook Access in Canvas.</p>
+<p>Without sign-in, results are labeled <strong>FIXTURE DEMONSTRATION</strong>. They verify scoring, not prompt improvements. A full live example makes 20 calls against your Claude Pro usage limits.</p>
+<p><code>MODEL</code> selects a Claude Code alias, such as <code>sonnet</code> or <code>haiku</code>; each result row records its resolved model ID. Keep <code>.hf_cache/</code> out of Git and save your executed notebook and supporting files before disconnecting.</p>
 </div>
 </div>
 </div>
@@ -7824,6 +7818,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
 <span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
     <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
@@ -7843,6 +7838,7 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </pre></div>
@@ -7861,10 +7857,9 @@ a.anchor-link {
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span>
 
-<span class="c1"># A Claude Code model alias, for example 'sonnet' or 'haiku'.</span>
-<span class="c1"># last_call() reports the model ID it resolved to, and each result row records it.</span>
 <span class="n">MODEL</span> <span class="o">=</span> <span class="s1">'sonnet'</span>
 <span class="n">LIVE</span> <span class="o">=</span> <span class="n">ready</span><span class="p">()</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'live model calls:'</span><span class="p">,</span> <span class="n">LIVE</span><span class="p">,</span> <span class="s1">'(fixtures used when False)'</span><span class="p">)</span>
 <span class="k">if</span> <span class="ow">not</span> <span class="n">LIVE</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'[CLAUDE-NOT-SIGNED-IN] sign in to Claude Code, or add the CLAUDE_CODE_OAUTH_TOKEN Colab secret, to run the prompts against Claude'</span><span class="p">)</span>
@@ -7881,9 +7876,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># The model cache goes in .hf_cache/ in the working folder. If that folder is inside your</span>
-<span class="c1"># repository, add .hf_cache/ to your .gitignore so the cache is never committed.</span>
-<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'HF_HOME'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">((</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'.hf_cache'</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'HF_HOME'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">((</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'.hf_cache'</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">util</span>
 <span class="n">emb</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s1">'sentence-transformers/all-MiniLM-L6-v2'</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">exact_match</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
@@ -7904,9 +7897,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Parts-1-and-2:-versioned-prompts-and-a-test-suite">Parts 1 and 2: versioned prompts and a test suite<a class="anchor-link" href="#Parts-1-and-2:-versioned-prompts-and-a-test-suite">¶</a></h2><p><strong>Worked example:</strong> classify a support ticket; v2 adds an intent rule to v1. Both prompts are one-line strings with no system message, few-shot examples, or chain-of-thought, and they sit inline here only so the notebook runs.</p>
-<p><strong>TODO (you), Part 1:</strong> for the reasoning task you choose, write a structured prompt with a system message, at least three few-shot examples, and chain-of-thought scaffolding that asks for a brief written rationale. Store each prompt version as its own file in your repository.</p>
-<p><strong>TODO (you), Part 2:</strong> build a test suite of at least ten input and expected-output pairs, scored with both metrics.</p>
+<h2 id="Parts-1-and-2:-versioned-prompts-and-a-test-suite">Parts 1 and 2: versioned prompts and a test suite<a class="anchor-link" href="#Parts-1-and-2:-versioned-prompts-and-a-test-suite">¶</a></h2><p>The supplied one-line prompts classify support tickets; v2 adds an intent rule. They do not meet the structured-prompt requirement.</p>
+<p><strong>TODO (you), Part 1:</strong> write a structured prompt for your reasoning task with a system message, at least three few-shot examples and chain-of-thought scaffolding requesting a brief written rationale. Save each version as a separate file.</p>
+<p><strong>TODO (you), Part 2:</strong> create at least ten input/expected-output pairs and score them with both metrics. Use one resolved model across both versions, including cached replies.</p>
 </div>
 </div>
 </div>
@@ -7947,8 +7940,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Canned fixture answers demonstrate scoring, not measured prompt effects.</span>
-<span class="n">RESULT_SOURCE</span> <span class="o">=</span> <span class="s1">'MODEL RESPONSES'</span> <span class="k">if</span> <span class="n">LIVE</span> <span class="k">else</span> <span class="s1">'FIXTURE DEMONSTRATION (not measured prompt effects)'</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">RESULT_SOURCE</span> <span class="o">=</span> <span class="s1">'MODEL RESPONSES'</span> <span class="k">if</span> <span class="n">LIVE</span> <span class="k">else</span> <span class="s1">'FIXTURE DEMONSTRATION (not measured prompt effects)'</span>
 <span class="n">FIX</span> <span class="o">=</span> <span class="p">{</span>
   <span class="s1">'v1'</span><span class="p">:</span> <span class="p">{</span><span class="mi">1</span><span class="p">:(</span><span class="s1">'billing'</span><span class="p">,</span><span class="s1">'duplicate charge'</span><span class="p">),</span><span class="mi">2</span><span class="p">:(</span><span class="s1">'technical'</span><span class="p">,</span><span class="s1">'crash on export'</span><span class="p">),</span><span class="mi">3</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'change email'</span><span class="p">),</span><span class="mi">4</span><span class="p">:(</span><span class="s1">'shipping'</span><span class="p">,</span><span class="s1">'tracking'</span><span class="p">),</span><span class="mi">5</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'praise'</span><span class="p">),</span><span class="mi">6</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'reset email'</span><span class="p">),</span><span class="mi">7</span><span class="p">:(</span><span class="s1">'billing'</span><span class="p">,</span><span class="s1">'mentions paying'</span><span class="p">),</span><span class="mi">8</span><span class="p">:(</span><span class="s1">'billing'</span><span class="p">,</span><span class="s1">'invoice charge'</span><span class="p">),</span><span class="mi">9</span><span class="p">:(</span><span class="s1">'technical'</span><span class="p">,</span><span class="s1">'import drops rows'</span><span class="p">),</span><span class="mi">10</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'close account'</span><span class="p">)},</span>
   <span class="s1">'v2'</span><span class="p">:</span> <span class="p">{</span><span class="mi">1</span><span class="p">:(</span><span class="s1">'billing'</span><span class="p">,</span><span class="s1">'duplicate charge'</span><span class="p">),</span><span class="mi">2</span><span class="p">:(</span><span class="s1">'technical'</span><span class="p">,</span><span class="s1">'crash on export'</span><span class="p">),</span><span class="mi">3</span><span class="p">:(</span><span class="s1">'technical'</span><span class="p">,</span><span class="s1">'save button broken'</span><span class="p">),</span><span class="mi">4</span><span class="p">:(</span><span class="s1">'shipping'</span><span class="p">,</span><span class="s1">'tracking'</span><span class="p">),</span><span class="mi">5</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'praise'</span><span class="p">),</span><span class="mi">6</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'reset email'</span><span class="p">),</span><span class="mi">7</span><span class="p">:(</span><span class="s1">'shipping'</span><span class="p">,</span><span class="s1">'late damaged delivery'</span><span class="p">),</span><span class="mi">8</span><span class="p">:(</span><span class="s1">'billing'</span><span class="p">,</span><span class="s1">'invoice charge'</span><span class="p">),</span><span class="mi">9</span><span class="p">:(</span><span class="s1">'technical'</span><span class="p">,</span><span class="s1">'import drops rows'</span><span class="p">),</span><span class="mi">10</span><span class="p">:(</span><span class="s1">'account'</span><span class="p">,</span><span class="s1">'close account'</span><span class="p">)},</span>
@@ -7979,7 +7971,6 @@ a.anchor-link {
     <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tests</span><span class="p">:</span>
         <span class="n">cat</span><span class="p">,</span> <span class="n">why</span> <span class="o">=</span> <span class="n">run_case</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
         <span class="n">model</span> <span class="o">=</span> <span class="n">last_call</span><span class="p">()[</span><span class="s1">'resolved_model'</span><span class="p">]</span> <span class="k">if</span> <span class="n">LIVE</span> <span class="k">else</span> <span class="s1">'none (fixture)'</span>
-        <span class="c1"># COSC-650#39: comparisons need one identified model, including on cached replies.</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">model</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Expected one resolved Claude model ID before scoring; got </span><span class="si">{</span><span class="n">model</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s1">'id'</span><span class="p">:</span><span class="n">t</span><span class="p">[</span><span class="s1">'id'</span><span class="p">],</span><span class="s1">'exact'</span><span class="p">:</span><span class="n">exact_match</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s1">'cat'</span><span class="p">],</span><span class="n">cat</span><span class="p">),</span><span class="s1">'sem'</span><span class="p">:</span><span class="n">semantic_sim</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s1">'why'</span><span class="p">],</span><span class="n">why</span><span class="p">),</span><span class="s1">'got'</span><span class="p">:</span><span class="n">cat</span><span class="p">,</span><span class="s1">'source'</span><span class="p">:</span><span class="n">RESULT_SOURCE</span><span class="p">,</span><span class="s1">'model'</span><span class="p">:</span><span class="n">model</span><span class="p">})</span>
@@ -8008,7 +7999,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-3-and-4:-the-tradeoff-and-the-failure">Part 3 and 4: the tradeoff and the failure<a class="anchor-link" href="#Part-3-and-4:-the-tradeoff-and-the-failure">¶</a></h2><p>Show the measured effects of your edit. If a case regressed, explain that failure and how you would resolve the tradeoff. If no case regressed, report the measured changes and explain why the prompt held across your test set. You do not need to manufacture a regression.</p>
+<h2 id="Part-3-and-4:-the-tradeoff-and-the-failure">Part 3 and 4: the tradeoff and the failure<a class="anchor-link" href="#Part-3-and-4:-the-tradeoff-and-the-failure">¶</a></h2><p><strong>TODO (you), Parts 3 and 4:</strong> report both versions' metrics for an improved case and a regressed case, explaining the tradeoff. If none regressed, report the measured changes and explain why the prompt held across your test set. Do not manufacture a regression.</p>
 </div>
 </div>
 </div>
@@ -8026,8 +8017,6 @@ a.anchor-link {
     <span class="k">if</span> <span class="n">e1</span> <span class="o">!=</span> <span class="n">e2</span><span class="p">:</span>
         <span class="n">verdict</span> <span class="o">=</span> <span class="s1">'IMPROVED'</span> <span class="k">if</span> <span class="n">e2</span> <span class="o">&gt;</span> <span class="n">e1</span> <span class="k">else</span> <span class="s1">'REGRESSED'</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">RESULT_SOURCE</span><span class="si">}</span><span class="s2">] #</span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> expected </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="s1">'cat'</span><span class="p">]</span><span class="si">!r}</span><span class="s2">: v1 </span><span class="si">{</span><span class="s1">'ok'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">e1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'miss'</span><span class="si">}</span><span class="s2"> -&gt; v2 </span><span class="si">{</span><span class="s1">'ok'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">e2</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'miss'</span><span class="si">}</span><span class="s2">  [</span><span class="si">{</span><span class="n">verdict</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-<span class="c1"># A measured no-regression result is also accepted.</span>
-<span class="c1"># TODO (you), Parts 3 and 4: explain the measured tradeoff, or why no case regressed across your test set.</span>
 </pre></div>
 </div>
 </div>
@@ -8040,7 +8029,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Store the prompt versions as files and run the suite (sign in to Claude Code for real calls). Open a pull request whose description includes a result summary with your metric numbers, a link to this notebook, the prompt files, and a link to one issue logging a prompt experiment as a research note. Rubric: versioned prompts (15), structured prompt (20), test suite with two metrics (25), tradeoff with numbers or a measured no-regression result (25), PR hygiene (15).</p>
+<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Save the prompt files and run your suite with live model responses. Open one pull request with a metric summary, a link to the executed notebook, the prompt files and a linked research issue recording your prompt experiment.</p>
 </div>
 </div>
 </div>

@@ -7802,15 +7802,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-2-(starter):-Inference-and-Sampling">Week 2 (starter): Inference and Sampling<a class="anchor-link" href="#Week-2-(starter):-Inference-and-Sampling">¶</a></h1><p>Runs as-is on a small model (distilgpt2 on CPU) in your Colab or Jupyter runtime so you can see each stage. No GPU or API key is needed. Run the setup cell first; it installs the published <code>cosc-650-core</code> package and the weekly dependencies, then reports the package version and import location. This week makes no Claude calls. The model downloads to the Hugging Face cache in your runtime's home folder, outside your repository.</p>
-<p>The example prompt, the sampling helper functions, the temperature figure, the three example settings in Part 3 and the greedy-collapse case in Part 4 are a <strong>worked example</strong>. They are not your submission. Each <strong>TODO (you)</strong> maps to a line of the rubric attached to the assignment:</p>
-<ul>
-<li>Part 1, trace the forward pass on your own prompt: Forward-Pass Trace (30)</li>
-<li>Part 2, the sampling explorer, including the top-k, top-p and combination figures the starter does not draw: Sampling Explorer (25)</li>
-<li>Part 3, three settings, predicted first and then measured: Prediction vs. Measured Result (20)</li>
-<li>Part 4, one failure: Required Failure Case (15)</li>
-</ul>
-<p>Part 5 is the submission checklist, which covers Pull Request Hygiene (10). Write your predictions, comparisons and explanations in the markdown cells marked <em>Write your answer here</em>, so they read as text on GitHub.</p>
+<h1 id="Week-2-(starter):-Inference-and-Sampling">Week 2 (starter): Inference and Sampling<a class="anchor-link" href="#Week-2-(starter):-Inference-and-Sampling">¶</a></h1><p>Trace a model's forward pass, then measure how sampling settings change its next-token distribution. Replace the worked examples with your own prompt, plots and analysis. The Canvas assignment contains the rubric.</p>
+<p>Run the setup in Colab or Jupyter. It loads <code>distilgpt2</code> on CPU with eager attention enabled so attention weights are returned. No GPU, API key or Claude calls are needed. The model cache stays outside your repository.</p>
+<p>Complete each <strong>TODO (you)</strong> and write explanations in the Markdown answer cells.</p>
 </div>
 </div>
 </div>
@@ -7826,15 +7820,17 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q transformers torch numpy matplotlib
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>
+
 <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">name</span> <span class="o">=</span> <span class="s1">'distilgpt2'</span>
 <span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">attn_implementation</span><span class="o">=</span><span class="s1">'eager'</span><span class="p">)</span>  <span class="c1"># eager so attention is returned</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">attn_implementation</span><span class="o">=</span><span class="s1">'eager'</span><span class="p">)</span>
 <span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">config</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">n_layer</span><span class="si">}</span><span class="s1"> layers, </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">n_head</span><span class="si">}</span><span class="s1"> heads, embed dim </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">n_embd</span><span class="si">}</span><span class="s1">, vocab </span><span class="si">{</span><span class="n">cfg</span><span class="o">.</span><span class="n">vocab_size</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -7850,7 +7846,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-1:-Trace-the-forward-pass">Part 1: Trace the forward pass<a class="anchor-link" href="#Part-1:-Trace-the-forward-pass">¶</a></h2><p><strong>TODO (you):</strong> change the prompt to your own. Read off the real numbers at each stage.</p>
+<h2 id="Part-1:-Trace-the-forward-pass">Part 1: Trace the forward pass<a class="anchor-link" href="#Part-1:-Trace-the-forward-pass">¶</a></h2><p><strong>TODO (you):</strong> use your own prompt and report real values for the token IDs, embeddings, attention and next-token probabilities. The attention example uses layer 0, head 0 and the last token.</p>
 </div>
 </div>
 </div>
@@ -7862,7 +7858,8 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">prompt</span> <span class="o">=</span> <span class="s1">'The capital of France is'</span>   <span class="c1"># TODO (you): your own short prompt</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">prompt</span> <span class="o">=</span> <span class="s1">'The capital of France is'</span>
+
 <span class="n">enc</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="n">prompt</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s1">'pt'</span><span class="p">)</span>
 <span class="n">ids</span> <span class="o">=</span> <span class="n">enc</span><span class="p">[</span><span class="s1">'input_ids'</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'token IDs:'</span><span class="p">,</span> <span class="n">ids</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
@@ -7874,7 +7871,8 @@ a.anchor-link {
 
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">enc</span><span class="p">,</span> <span class="n">output_attentions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">att</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">attentions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>   <span class="c1"># layer 0, head 0, last token attends to...</span>
+
+<span class="n">att</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">attentions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'last-token attention (layer 0, head 0), sums to'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">att</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">(),</span> <span class="mi">4</span><span class="p">))</span>
 <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="n">ids</span><span class="p">[</span><span class="n">j</span><span class="p">]])</span><span class="si">!r:</span><span class="s1">12s</span><span class="si">}</span><span class="s1"> </span><span class="si">{</span><span class="n">att</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -7900,8 +7898,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-2:-Build-the-sampling-explorer">Part 2: Build the sampling explorer<a class="anchor-link" href="#Part-2:-Build-the-sampling-explorer">¶</a></h2><p>Temperature, top-k, and top-p over the model's real next-token distribution. The helper functions and the temperature figure below are a worked example.</p>
-<p><strong>TODO (you):</strong> the temperature figure alone does not complete this part. In the cell after it, show the distribution before and after top-k, before and after top-p, and for at least two combinations. Each figure shows the unfiltered distribution alongside the filtered one.</p>
+<h2 id="Part-2:-Build-the-sampling-explorer">Part 2: Build the sampling explorer<a class="anchor-link" href="#Part-2:-Build-the-sampling-explorer">¶</a></h2><p>The helpers and temperature plot are provided. Use them to build the remaining sampling comparisons below.</p>
+<p><code>top_k</code> returns a filtered distribution. <code>top_p</code> returns <code>(distribution, tokens_kept)</code>; its cutoff stays within the vocabulary and its count excludes zero-probability tokens.</p>
 </div>
 </div>
 </div>
@@ -7914,19 +7912,31 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
 <span class="n">z</span> <span class="o">=</span> <span class="n">next_logits</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">();</span> <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">x</span><span class="p">);</span> <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">x</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">softmax</span><span class="p">(</span><span class="n">z</span> <span class="o">/</span> <span class="n">t</span><span class="p">)</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">top_k</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p</span><span class="p">);</span> <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">p</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="n">k</span><span class="p">];</span> <span class="n">out</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">idx</span><span class="p">];</span> <span class="k">return</span> <span class="n">out</span> <span class="o">/</span> <span class="n">out</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">p</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="n">k</span><span class="p">]</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="n">out</span> <span class="o">/</span> <span class="n">out</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">top_p</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">thresh</span><span class="p">):</span>
-    <span class="c1"># Stop the cutoff at the vocabulary size and count only tokens left with nonzero probability.</span>
-    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">p</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">];</span> <span class="n">cdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">p</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">cdf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
     <span class="n">cut</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">if</span> <span class="n">thresh</span> <span class="o">==</span> <span class="mf">1.0</span> <span class="k">else</span> <span class="nb">min</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">cdf</span><span class="p">,</span> <span class="n">thresh</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p</span><span class="p">);</span> <span class="n">out</span><span class="p">[</span><span class="n">order</span><span class="p">[:</span><span class="n">cut</span><span class="p">]]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">[:</span><span class="n">cut</span><span class="p">]]</span>
+
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">order</span><span class="p">[:</span><span class="n">cut</span><span class="p">]]</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">order</span><span class="p">[:</span><span class="n">cut</span><span class="p">]]</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">out</span> <span class="o">/</span> <span class="n">out</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">out</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 
@@ -7936,11 +7946,23 @@ a.anchor-link {
     <span class="n">pt</span> <span class="o">=</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">pt</span><span class="p">)[::</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="mi">15</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'#1d4ed8'</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s1">'temperature </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s1"> (top-15)'</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'top token prob: temp 0.5 = </span><span class="si">%.3f</span><span class="s1">, temp 1.0 = </span><span class="si">%.3f</span><span class="s1">, temp 2.0 = </span><span class="si">%.3f</span><span class="s1">'</span> <span class="o">%</span> <span class="p">(</span>
     <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span><span class="mf">2.0</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=sampling-plots-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>TODO (you):</strong> plot before/after distributions for top-k, top-p and at least two combinations, such as temperature followed by top-k or top-p. Each figure must include the unfiltered distribution.</p>
 </div>
 </div>
 </div>
@@ -7952,10 +7974,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO (you): Part 2. Plot the distribution before and after top-k, before and after top-p,</span>
-<span class="c1"># and for at least two combinations (for example, temperature then top-k, and temperature then top-p).</span>
-<span class="c1"># Each figure shows the unfiltered distribution alongside the filtered one.</span>
-<span class="c1"># top_k(p, k) returns the filtered distribution; top_p(p, thresh) returns (filtered distribution, tokens kept).</span>
+<div class="highlight hl-ipython3"><pre><span></span>
 </pre></div>
 </div>
 </div>
@@ -7968,7 +7987,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-3:-Evaluate-three-settings-with-real-figures">Part 3: Evaluate three settings with real figures<a class="anchor-link" href="#Part-3:-Evaluate-three-settings-with-real-figures">¶</a></h2><p>Choose three settings that together exercise temperature, top-k, and top-p, with at least one combination that includes top-k. Predict first, then read the entropy, the maximum probability, and how many tokens survive.</p>
+<h2 id="Part-3:-Evaluate-three-settings-with-real-figures">Part 3: Evaluate three settings with real figures<a class="anchor-link" href="#Part-3:-Evaluate-three-settings-with-real-figures">¶</a></h2><p>Use three settings covering temperature, top-k and top-p, including at least one combination with top-k. <code>measure</code> applies temperature, then optional top-k, then top-p; its metrics describe the filtered, renormalized distribution.</p>
 </div>
 </div>
 </div>
@@ -7979,7 +7998,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><strong>TODO (you):</strong> before you run the next cell, write your three settings and what you expect each to do to the entropy, the maximum probability, and the number of surviving tokens.</p>
+<p><strong>TODO (you):</strong> replace the example settings with your own <code>(temperature, top_k_or_None, top_p)</code> rows. Before running them, predict each row's entropy, maximum probability and surviving token count.</p>
 <p><em>Write your predictions here.</em></p>
 </div>
 </div>
@@ -7993,20 +8012,17 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">entropy</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
-    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">];</span> <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">measure</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">tp</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
-    <span class="c1"># Temperature first, then top-k (if set), then top-p. Entropy, max probability and the</span>
-    <span class="c1"># survivor count all describe the filtered, renormalized distribution.</span>
     <span class="n">p</span> <span class="o">=</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">k</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">p</span> <span class="o">=</span> <span class="n">top_k</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
     <span class="n">p</span><span class="p">,</span> <span class="n">kept</span> <span class="o">=</span> <span class="n">top_p</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">tp</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">entropy</span><span class="p">(</span><span class="n">p</span><span class="p">),</span> <span class="n">p</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="n">kept</span>
 
-<span class="c1"># Worked example rows: (temperature, top-k or None, top-p). The second row combines temperature with top-k.</span>
-<span class="c1"># TODO (you): set your own three settings. Together they must exercise temperature, top-k, and top-p,</span>
-<span class="c1"># with at least one combination that includes top-k.</span>
 <span class="n">settings</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">1e-6</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.3</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)]</span>
 <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">tp</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
     <span class="n">h</span><span class="p">,</span> <span class="n">pmax</span><span class="p">,</span> <span class="n">kept</span> <span class="o">=</span> <span class="n">measure</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">tp</span><span class="p">)</span>
@@ -8035,7 +8051,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-4:-Find-one-failure-and-explain-it-(required)">Part 4: Find one failure and explain it (required)<a class="anchor-link" href="#Part-4:-Find-one-failure-and-explain-it-(required)">¶</a></h2><p><strong>TODO (you):</strong> show one surprising case and explain the cause and mitigation. A starter is below.</p>
+<h2 id="Part-4:-Find-one-failure-and-explain-it-(required)">Part 4: Find one failure and explain it (required)<a class="anchor-link" href="#Part-4:-Find-one-failure-and-explain-it-(required)">¶</a></h2><p><strong>TODO (you):</strong> find your own surprising case and explain its cause and mitigation below. The supplied example shows near-zero temperature collapsing to one token.</p>
 </div>
 </div>
 </div>
@@ -8047,10 +8063,9 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># starter failure: near-zero temperature collapses to a single token</span>
-<span class="n">p0</span> <span class="o">=</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">p0</span> <span class="o">=</span> <span class="n">temperature</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="mf">1e-6</span><span class="p">)</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'temp -&gt; 0: top token prob ='</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">p0</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="mi">6</span><span class="p">),</span> <span class="s1">'(greedy collapse)'</span><span class="p">)</span>
-<span class="c1"># TODO (you): find your own surprising case (e.g. top-p = 1.0 keeps the whole vocab) and explain it.</span>
 </pre></div>
 </div>
 </div>
@@ -8075,8 +8090,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Before you commit, restart the kernel and run all cells, then save, so the outputs come from one top-to-bottom run on your prompt. Then open one pull request for this assignment with a result summary, the notebook, and a linked research-note issue. Request a review from <code>craigtrim</code> using GitHub's <strong>Reviewers</strong> control, then submit the pull request URL to the assignment in Canvas by its due date. Keep the pull request open until the instructor has reviewed it; then you merge it into <code>main</code>.</p>
-<p>Rubric: trace (30), sampling explorer (25), three settings evaluated (20), failure case (15), PR hygiene (10).</p>
+<h2 id="Part-5:-Submit">Part 5: Submit<a class="anchor-link" href="#Part-5:-Submit">¶</a></h2><p>Restart the kernel, run all cells on your prompt and save the outputs. Open one pull request with the notebook, a result summary and a linked research issue.</p>
+<p>Request a review from <code>craigtrim</code> using <strong>Reviewers</strong> and submit the PR URL in Canvas by the due date. Keep it open until the instructor reviews it, then merge it into <code>main</code>.</p>
 </div>
 </div>
 </div>

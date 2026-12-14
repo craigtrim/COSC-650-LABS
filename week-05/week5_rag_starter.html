@@ -7802,15 +7802,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">Week 5 (starter): RAG Pipeline with Retrieval Evaluation<a class="anchor-link" href="#Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">¶</a></h1><p>Retrieval runs in your Colab or Jupyter runtime; only generation calls a hosted model. Run cell 1 first to install <code>sentence-transformers</code>, <code>faiss-cpu</code> and the published <code>cosc-650-core</code> package, whose version and import location are printed. In Colab the cell also installs Claude Code and reads your <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret with notebook access. Local Jupyter uses your existing Claude Pro sign-in. The embedding model downloads when its cell runs. Without a sign-in, generation is skipped with a notice. Save the executed notebook and required supporting files to GitHub before disconnecting.</p>
-<p>Everything below is a <strong>worked example</strong> on a toy corpus: one short placeholder document about a made-up database called Orbit, three chunking configurations, a FAISS index, an answer-recall check, and one grounded generation call. It shows the moving parts of the pipeline and is not your submission; you don't have to keep any of it. The Canvas assignment and its rubric say what is graded; build your pipeline on your own documentation corpus, reusing or replacing this code as you like.</p>
-<p>Cells marked <strong>TODO (you)</strong> are yours. Each one maps to a rubric line on the Canvas assignment:</p>
-<ul>
-<li><strong>End-to-End Pipeline:</strong> the Part 1 TODO in the corpus cell. The chunk, embed and retrieve cell after it is the example to adapt.</li>
-<li><strong>Retrieval Comparison:</strong> the Part 2 TODOs. The answer-recall check in that cell is not the chunk-level precision and recall the rubric asks for.</li>
-<li><strong>Grounded Generation:</strong> the Part 3 TODO.</li>
-<li><strong>Required Failure Case:</strong> the Part 4 TODO. The <code>show_retrieved</code> helper in the last cell prints what a configuration returned for one query, so you can show the failure rather than describe it.</li>
-</ul>
+<h1 id="Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">Week 5 (starter): RAG Pipeline with Retrieval Evaluation<a class="anchor-link" href="#Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">¶</a></h1><p>Build a RAG pipeline on your own technical documentation, compare retrieval choices and generate grounded answers. The fictional Orbit document and supplied functions are worked examples; the Canvas assignment defines your assessed work.</p>
+<p>Run setup first in Colab or Jupyter. Colab needs notebook access to <code>CLAUDE_CODE_OAUTH_TOKEN</code>; local Jupyter uses your Claude Code sign-in. Retrieval runs locally. Without sign-in, generation is skipped with a notice.</p>
+<p>Complete the <strong>TODO (you)</strong> tasks and save your executed notebook and supporting files to GitHub before disconnecting.</p>
 </div>
 </div>
 </div>
@@ -7823,6 +7817,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+
 <span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
     <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
@@ -7842,10 +7837,22 @@ a.anchor-link {
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers faiss-cpu
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=technical-corpus-task">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Part-1:-Your-corpus">Part 1: Your corpus<a class="anchor-link" href="#Part-1:-Your-corpus">¶</a></h2><p><strong>TODO (you):</strong> replace the single placeholder document with at least eight technical documents and adapt the pipeline below. Keep <code>.hf_cache/</code> out of Git.</p>
 </div>
 </div>
 </div>
@@ -7858,19 +7865,26 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">pathlib</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="c1"># The model cache goes in .hf_cache/ in the working folder. If that folder is inside your</span>
-<span class="c1"># repository, add .hf_cache/ to your .gitignore so the cache is never committed.</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'HF_HOME'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">((</span><span class="n">pathlib</span><span class="o">.</span><span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="o">/</span> <span class="s1">'.hf_cache'</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">faiss</span>
 <span class="n">embedder</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s1">'sentence-transformers/all-MiniLM-L6-v2'</span><span class="p">)</span>
 
-<span class="c1"># TODO (you): Part 1. Replace with your own technical-doc corpus of at least eight documents.</span>
-<span class="c1"># This placeholder is one short doc.</span>
 <span class="n">DOC</span> <span class="o">=</span> <span class="s1">'''## Networking</span><span class="se">\n</span><span class="s1">The Orbit server listens on TCP port 7700 by default. Gossip runs on 7711.</span><span class="se">\n\n</span><span class="s1">## Storage</span><span class="se">\n</span><span class="s1">Orbit persists data with an LSM-tree storage engine.</span><span class="se">\n\n</span><span class="s1">## Replication</span><span class="se">\n</span><span class="s1">Each key is replicated with a default replication factor of 3. Default consistency is quorum.</span><span class="se">\n\n</span><span class="s1">## Limits</span><span class="se">\n</span><span class="s1">The maximum value size is 16 MB. A batch may contain at most 1000 operations.</span><span class="se">\n\n</span><span class="s1">## Security</span><span class="se">\n</span><span class="s1">Clients authenticate with API tokens. Traffic is encrypted with TLS.'''</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'corpus chars:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">DOC</span><span class="p">))</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=chunking-notes">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Fixed windows use character counts. Paragraph splitting needs blank lines; flattened text can become one oversized chunk. MiniLM uses only the first 256 tokens of each chunk. Check the printed chunk lengths.</p>
 </div>
 </div>
 </div>
@@ -7883,27 +7897,30 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">chunk_fixed</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">overlap</span><span class="p">):</span>
-    <span class="n">text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s+'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">();</span> <span class="n">out</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s+'</span><span class="p">,</span> <span class="s1">' '</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+
     <span class="k">while</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="n">size</span><span class="p">]);</span> <span class="n">i</span> <span class="o">+=</span> <span class="n">size</span> <span class="o">-</span> <span class="n">overlap</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="n">size</span><span class="p">])</span>
+        <span class="n">i</span> <span class="o">+=</span> <span class="n">size</span> <span class="o">-</span> <span class="n">overlap</span>
     <span class="k">return</span> <span class="n">out</span>
-<span class="c1"># chunk_paragraph splits on blank lines. Text pulled from a PDF or flattened HTML often has none,</span>
-<span class="c1"># so a whole page or document comes back as one chunk; the mean length printed below shows it.</span>
-<span class="c1"># all-MiniLM-L6-v2 embeds only the first 256 tokens of a chunk and ignores the rest.</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">chunk_paragraph</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'\s+'</span><span class="p">,</span><span class="s1">' '</span><span class="p">,</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'</span><span class="se">\n\n</span><span class="s1">'</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
 
-<span class="c1"># Fixed-size windows are in characters: (size/overlap).</span>
 <span class="n">configs</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'small (120/20 chars)'</span><span class="p">:</span> <span class="n">chunk_fixed</span><span class="p">(</span><span class="n">DOC</span><span class="p">,</span><span class="mi">120</span><span class="p">,</span><span class="mi">20</span><span class="p">),</span> <span class="s1">'large (320/40 chars)'</span><span class="p">:</span> <span class="n">chunk_fixed</span><span class="p">(</span><span class="n">DOC</span><span class="p">,</span><span class="mi">320</span><span class="p">,</span><span class="mi">40</span><span class="p">),</span> <span class="s1">'by-paragraph'</span><span class="p">:</span> <span class="n">chunk_paragraph</span><span class="p">(</span><span class="n">DOC</span><span class="p">)}</span>
 <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">configs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s1">22s</span><span class="si">}</span><span class="s1"> -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="si">}</span><span class="s1"> chunks, mean length </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">c</span><span class="p">])</span><span class="si">:</span><span class="s1">.0f</span><span class="si">}</span><span class="s1"> chars'</span><span class="p">)</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">chunks</span><span class="p">):</span>
     <span class="n">e</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
-    <span class="n">idx</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">idx</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">e</span><span class="p">);</span> <span class="k">return</span> <span class="n">idx</span>
+    <span class="n">idx</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">idx</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">idx</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">idx</span><span class="p">,</span> <span class="n">chunks</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
     <span class="n">qe</span> <span class="o">=</span> <span class="n">embedder</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="n">q</span><span class="p">],</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">)</span>
-    <span class="c1"># FAISS uses -1 for missing results when fewer than k chunks exist.</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">idx</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">qe</span><span class="p">,</span> <span class="n">k</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">]</span>
 </pre></div>
 </div>
@@ -7917,7 +7934,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-2:-Evaluate-retrieval-(compare-chunking-configs)">Part 2: Evaluate retrieval (compare chunking configs)<a class="anchor-link" href="#Part-2:-Evaluate-retrieval-(compare-chunking-configs)">¶</a></h2><p>A query is answered only if the retrieved context contains the answer fact. This is the model-free half of answer quality.</p>
+<h2 id="Part-2:-Evaluate-retrieval-(compare-chunking-configs)">Part 2: Evaluate retrieval (compare chunking configs)<a class="anchor-link" href="#Part-2:-Evaluate-retrieval-(compare-chunking-configs)">¶</a></h2><p><strong>TODO (you), Part 2:</strong> compare at least two embedding models OR three chunking configurations on at least ten of your own queries.</p>
+<p>Before retrieval, define relevance from each query's answer information. Apply that rule consistently to every indexed chunk, including unretrieved chunks, across configurations. Report chunk-level precision and recall and explain disagreements.</p>
+<p>The example below checks answer-recall@3 only; it does not calculate those required chunk-level metrics.</p>
 </div>
 </div>
 </div>
@@ -7929,22 +7948,14 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO (you): Part 2. Your own queries and the fact each answer must contain.</span>
-<span class="n">qa</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'what port does orbit use'</span><span class="p">,</span><span class="s1">'7700'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'which storage engine'</span><span class="p">,</span><span class="s1">'LSM'</span><span class="p">),</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">qa</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'what port does orbit use'</span><span class="p">,</span><span class="s1">'7700'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'which storage engine'</span><span class="p">,</span><span class="s1">'LSM'</span><span class="p">),</span>
       <span class="p">(</span><span class="s1">'default replication factor'</span><span class="p">,</span><span class="s1">'replication factor of 3'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'maximum value size'</span><span class="p">,</span><span class="s1">'16 MB'</span><span class="p">),</span>
       <span class="p">(</span><span class="s1">'how do clients authenticate'</span><span class="p">,</span><span class="s1">'API token'</span><span class="p">),</span> <span class="p">(</span><span class="s1">'default consistency'</span><span class="p">,</span><span class="s1">'quorum'</span><span class="p">)]</span>
 <span class="n">indices</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">build</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">configs</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-<span class="c1"># This example checks whether retrieved context contains the answer.</span>
-<span class="c1"># It does not calculate the chunk-level precision and recall required below.</span>
+
 <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">configs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">hits</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">fact</span> <span class="ow">in</span> <span class="n">qa</span> <span class="k">if</span> <span class="n">fact</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">retrieve</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">c</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s1">22s</span><span class="si">}</span><span class="s1"> answer-recall@3: </span><span class="si">{</span><span class="n">hits</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">qa</span><span class="p">)</span><span class="si">}</span><span class="s1"> = </span><span class="si">{</span><span class="n">hits</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">qa</span><span class="p">)</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-<span class="c1"># TODO (you): Part 2. Compare at least two embedding models OR at least three chunking</span>
-<span class="c1"># configurations on at least ten queries. Before looking at retrieval results, define what makes</span>
-<span class="c1"># a chunk relevant to each query from the answer information in your corpus. Apply that definition</span>
-<span class="c1"># to every chunk in each configuration's index, including chunks that were not retrieved, and keep</span>
-<span class="c1"># it the same across configurations. Report chunk-level precision and recall, and explain where</span>
-<span class="c1"># the choices disagree and why.</span>
 </pre></div>
 </div>
 </div>
@@ -7957,7 +7968,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-3:-Generate-(needs-a-Claude-sign-in)">Part 3: Generate (needs a Claude sign-in)<a class="anchor-link" href="#Part-3:-Generate-(needs-a-Claude-sign-in)">¶</a></h2><p>Build a grounded prompt from the retrieved chunks and answer with a language model. The example calls Claude through Claude Code with your Claude Pro sign-in; any model you can call is fine.</p>
+<h2 id="Part-3:-Generate-(needs-a-Claude-sign-in)">Part 3: Generate (needs a Claude sign-in)<a class="anchor-link" href="#Part-3:-Generate-(needs-a-Claude-sign-in)">¶</a></h2><p><strong>TODO (you), Part 3:</strong> generate answers to your own queries using your retrieved chunks. The example uses your Claude Pro sign-in without an API key; you may use another model you can call.</p>
+<p>Claude receives only the constructed prompt, with its tools, settings, MCP and skills disabled. <code>last_call()</code> reports the resolved model, token counts and turns; Sonnet is the default.</p>
 </div>
 </div>
 </div>
@@ -7969,12 +7981,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Part 3 calls Claude through Claude Code, signed in with your own Claude Pro account; no API key</span>
-<span class="c1"># is used. cosc650_core runs each call from an empty temporary folder with Claude Code's tools,</span>
-<span class="c1"># settings, MCP servers and skills turned off, so the model sees only the prompt built here and</span>
-<span class="c1"># none of the files in your repository. The default model is Sonnet (cosc650_core.DEFAULT_MODEL);</span>
-<span class="c1"># last_call() reports the exact model ID that answered.</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="s1">'by-paragraph'</span><span class="p">):</span>
     <span class="n">ctx</span> <span class="o">=</span> <span class="n">retrieve</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="n">config</span><span class="p">],</span> <span class="n">configs</span><span class="p">[</span><span class="n">config</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
@@ -7984,8 +7991,7 @@ a.anchor-link {
 
 <span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="p">(</span><span class="s1">'what port does orbit use'</span><span class="p">))</span>
 <span class="k">if</span> <span class="n">ready</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>  <span class="c1"># the model that answered, its token counts and its number of turns</span>
-<span class="c1"># TODO (you): Part 3. Generate answers to your own queries from your own retrieved chunks.</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
@@ -7998,7 +8004,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Part-4-and-5:-failure,-submit">Part 4 and 5: failure, submit<a class="anchor-link" href="#Part-4-and-5:-failure,-submit">¶</a></h2><p><strong>TODO (you): Part 4.</strong> Show a query where retrieval surfaces the wrong chunk or a chunk config splits a fact, and explain the cause and the mitigation. <code>show_retrieved</code> below prints the full text of what a configuration returned for that query. Then open a pull request with a result summary and review a classmate's Week 5 PR (the term's formal peer review). Use the rubric attached to the Canvas assignment for grading criteria and point values.</p>
+<h2 id="Part-4-and-5:-failure,-submit">Part 4 and 5: failure, submit<a class="anchor-link" href="#Part-4-and-5:-failure,-submit">¶</a></h2><p><strong>TODO (you), Part 4:</strong> show a wrong-chunk or split-fact retrieval with <code>show_retrieved</code>. Explain its cause and mitigation.</p>
+<p>Open a pull request with your result summary and review a classmate's Week 5 PR, the term's formal peer review. Use the Canvas rubric for grading criteria.</p>
 </div>
 </div>
 </div>

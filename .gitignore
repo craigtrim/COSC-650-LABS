@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Private instructor work and temporary runtime resources stay outside public delivery (#65).
+/solutions/
+/private/
+/validation/
+/artifacts/
+/.config
+.env
+.env.*
+.hf_cache/
+.tiktoken_cache/

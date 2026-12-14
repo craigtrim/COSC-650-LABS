@@ -1,0 +1,4 @@
+# Keep notebook readers and validation hashes portable across checkouts (#65).
+*.ipynb text eol=lf
+*.html text eol=lf
+*.md text eol=lf

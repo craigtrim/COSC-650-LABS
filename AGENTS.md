@@ -1,6 +1,6 @@
 # COSC-650 public labs
 
-This repository owns the eight student starter notebooks and their faithful HTML readers for COSC-650 (#65). The permanent checkout is `D:\git\cosc\650\content\labs`, origin `https://github.com/craigtrim/COSC-650-LABS.git`. Read the workspace and course instructions before changing sources.
+This repository owns the eight student starter notebooks and their faithful HTML readers for COSC-650 (#65), plus the optional token notebook `week-00/claude_pro_token.ipynb` and its reader (https://github.com/craigtrim/COSC-650-CORE/issues/3). The token notebook isn't one of the eight starters; `checks/validate_notebooks.py` checks it separately. The permanent checkout is `D:\git\cosc\650\content\labs`, origin `https://github.com/craigtrim/COSC-650-LABS.git`. Read the workspace and course instructions before changing sources.
 
 ## Ownership
 

@@ -17,7 +17,7 @@ Student starter notebooks for COSC-650: Applied LLM Systems at Maryville Univers
 
 Every notebook installs the latest published [cosc-650-core](https://pypi.org/project/cosc-650-core/) and its weekly dependencies. Its first code cell reports the package version and import location. No clone of the private course repository is needed.
 
-Weeks 1 and 2 compute in the notebook runtime without Claude calls. From Week 3, model-dependent work uses Claude Code through your Claude Pro sign-in. In Colab, save the token created by `claude setup-token` as a Secret named `CLAUDE_CODE_OAUTH_TOKEN` and enable notebook access. Follow Claude Pro and Notebook Access in Canvas for the full setup. Local Jupyter uses your existing Claude Code sign-in.
+Weeks 1 and 2 compute in the notebook runtime without Claude calls. From Week 3, model-dependent work uses Claude Code through your Claude Pro sign-in. In Colab, save the token created by `claude setup-token` as a Secret named `CLAUDE_CODE_OAUTH_TOKEN` and enable notebook access. If you can't run `claude setup-token` in a terminal on your own computer, the optional [token notebook](https://colab.research.google.com/github/craigtrim/COSC-650-LABS/blob/main/week-00/claude_pro_token.ipynb) creates the token in Colab.<!-- https://github.com/craigtrim/COSC-650-CORE/issues/3 --> Follow Claude Pro and Notebook Access in Canvas for the full setup. Local Jupyter uses your existing Claude Code sign-in.
 
 The supplied adapter needs no paid API key. Missing access, fixture demonstrations and blocked calls remain labeled. A fixture result does not measure a live model. Another provider requires your own integration and access, with the same assignment evidence.
 

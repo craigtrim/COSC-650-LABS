@@ -28,6 +28,35 @@ class CodeBlocks(HTMLParser):
             self.current.append(text)
 
 
+def check_reader(path, code):
+    reader = CodeBlocks()
+    reader.feed(path.with_suffix(".html").read_text(encoding="utf-8"))
+    cursor = 0
+    for cell in code:
+        while cursor < len(reader.blocks) and reader.blocks[
+            cursor
+        ] != cell.source.rstrip("\n"):
+            cursor += 1
+        assert cursor < len(reader.blocks), (
+            f"Reader code differs from notebook: {path.name}"
+        )
+        cursor += 1
+
+
+def check_token_notebook():
+    """The optional token notebook: https://github.com/craigtrim/COSC-650-CORE/issues/3"""
+    path = ROOT / "week-00" / "claude_pro_token.ipynb"
+    notebook = nbformat.read(path, as_version=4)
+    nbformat.validate(notebook)
+    code = [cell for cell in notebook.cells if cell.cell_type == "code"]
+    assert all(not cell.outputs and cell.execution_count is None for cell in code)
+    assert "%pip install -q --upgrade cosc-650-core" in code[0].source
+    assert "create_token()" in code[1].source
+    assert "userdata.get('CLAUDE_CODE_OAUTH_TOKEN')" in code[-1].source
+    check_reader(path, code)
+    print("Week 0: valid optional token notebook, faithful reader")
+
+
 def main():
     notebooks = sorted(ROOT.glob("week-*/*_starter.ipynb"))
     assert len(notebooks) == 8, "Expected one maintained starter for each course week"
@@ -46,19 +75,9 @@ def main():
         else:
             assert "userdata.get('CLAUDE_CODE_OAUTH_TOKEN')" in code[0].source
             assert "os.environ.pop('CLAUDE_CODE_OAUTH_TOKEN', None)" in code[0].source
-        reader = CodeBlocks()
-        reader.feed(path.with_suffix(".html").read_text(encoding="utf-8"))
-        cursor = 0
-        for cell in code:
-            while cursor < len(reader.blocks) and reader.blocks[
-                cursor
-            ] != cell.source.rstrip("\n"):
-                cursor += 1
-            assert cursor < len(reader.blocks), (
-                f"Reader code differs from notebook: {path.name}"
-            )
-            cursor += 1
+        check_reader(path, code)
         print(f"Week {week}: valid starter, unfinished student work, faithful reader")
+    check_token_notebook()
     assert not list(ROOT.glob("week-*/*_solution.ipynb")), (
         "Instructor solutions are private"
     )

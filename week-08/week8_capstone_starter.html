@@ -7830,8 +7830,8 @@ a.anchor-link {
         <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s1">'No CLAUDE_CODE_OAUTH_TOKEN Colab secret with notebook access, so model '</span>
-              <span class="s1">'calls will use the labeled fixtures. To call Claude, follow "Add the '</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'No CLAUDE_CODE_OAUTH_TOKEN Colab secret with notebook access. '</span>
+              <span class="s1">'Local orchestration still runs; synthesis and judging require sign-in. Follow "Add the '</span>
               <span class="s1">'Token to Colab" on Claude Pro and Notebook Access, then rerun this cell.'</span><span class="p">)</span>
 <span class="o">%</span><span class="k">pip</span> install -q --upgrade cosc-650-core
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers faiss-cpu

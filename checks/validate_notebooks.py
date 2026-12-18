@@ -67,12 +67,13 @@ def main():
         code = [cell for cell in notebook.cells if cell.cell_type == "code"]
         assert all(not cell.outputs and cell.execution_count is None for cell in code)
         assert any("TODO (you)" in cell.source for cell in notebook.cells)
-        assert "%pip install -q --upgrade cosc-650-core" in code[0].source
-        assert "cosc650_core.__version__" in code[0].source
-        assert "cosc650_core.__file__" in code[0].source
         if week <= 2:
-            assert "CLAUDE_CODE_OAUTH_TOKEN" not in code[0].source
+            assert all("cosc650_core" not in c.source for c in code)
+            assert all("CLAUDE_CODE_OAUTH_TOKEN" not in c.source for c in code)
         else:
+            assert "%pip install -q --upgrade cosc-650-core" in code[0].source
+            assert "cosc650_core.__version__" in code[0].source
+            assert "cosc650_core.__file__" in code[0].source
             assert "userdata.get('CLAUDE_CODE_OAUTH_TOKEN')" in code[0].source
             assert "os.environ.pop('CLAUDE_CODE_OAUTH_TOKEN', None)" in code[0].source
         check_reader(path, code)

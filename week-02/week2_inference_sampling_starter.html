@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="Week-2-(starter):-Inference-and-Sampling">Week 2 (starter): Inference and Sampling<a class="anchor-link" href="#Week-2-(starter):-Inference-and-Sampling">¶</a></h1><p>Trace a model's forward pass, then measure how sampling settings change its next-token distribution. Replace the worked examples with your own prompt, plots and analysis. The Canvas assignment contains the rubric.</p>
-<p>Run the setup in Colab or Jupyter. It loads <code>distilgpt2</code> on CPU with eager attention enabled so attention weights are returned. No GPU, API key or Claude calls are needed. The model cache stays outside your repository.</p>
+<p>Run the setup in Google Colab. It loads <code>distilgpt2</code> on CPU with eager attention enabled so attention weights are returned. No GPU, API key or Claude access is needed. The model cache stays outside your repository.</p>
 <p>Complete each <strong>TODO (you)</strong> and write explanations in the Markdown answer cells.</p>
 </div>
 </div>
@@ -7816,13 +7816,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="o">%</span><span class="k">pip</span> install -q --upgrade cosc-650-core
-<span class="o">%</span><span class="k">pip</span> install -q transformers torch numpy matplotlib
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
-
-<span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="o">%</span><span class="k">pip</span> install -q transformers torch numpy matplotlib
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>

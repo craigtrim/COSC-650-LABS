@@ -1,6 +1,6 @@
 # COSC-650: Labs
 
-Student starter notebooks for COSC-650: Applied LLM Systems at Maryville University. Open a notebook in Google Colab, run its setup cell and work through the assignment in Canvas. Local Jupyter and Python scripts may meet the same course requirements.
+Student starter notebooks for COSC-650: Applied LLM Systems at Maryville University. Open a notebook in Google Colab, run its setup cell and work through the assignment in Canvas.
 
 | Week | Notebook on GitHub | Open in Colab |
 | --- | --- | --- |
@@ -15,11 +15,13 @@ Student starter notebooks for COSC-650: Applied LLM Systems at Maryville Univers
 
 ## Setup and model access
 
-Every notebook installs the latest published [cosc-650-core](https://pypi.org/project/cosc-650-core/) and its weekly dependencies. Its first code cell reports the package version and import location. No clone of the private course repository is needed.
+Weeks 1 and 2 install their own dependencies and make no Claude calls. They need no Claude token or course adapter. Weeks 3 through 8 install Claude Code, the latest published [cosc-650-core](https://pypi.org/project/cosc-650-core/) and their weekly dependencies. Their setup cells report the installed adapter version and import location. No clone of the private course repository is needed.
 
-Weeks 1 and 2 compute in the notebook runtime without Claude calls. From Week 3, model-dependent work uses Claude Code through your Claude Pro sign-in. In Colab, save the token created by `claude setup-token` as a Secret named `CLAUDE_CODE_OAUTH_TOKEN` and enable notebook access. If you can't run `claude setup-token` in a terminal on your own computer, the optional [token notebook](https://colab.research.google.com/github/craigtrim/COSC-650-LABS/blob/main/week-00/claude_pro_token.ipynb) creates the token in Colab.<!-- https://github.com/craigtrim/COSC-650-CORE/issues/3 --> Follow Claude Pro and Notebook Access in Canvas for the full setup. Local Jupyter uses your existing Claude Code sign-in.
+From Week 3, the supplied examples use your Claude subscription through Claude Code. Enable notebook access to the saved Colab Secret named `CLAUDE_CODE_OAUTH_TOKEN`. If you need a token, the optional [token notebook](https://colab.research.google.com/github/craigtrim/COSC-650-LABS/blob/main/week-00/claude_pro_token.ipynb) creates it in Colab.<!-- https://github.com/craigtrim/COSC-650-CORE/issues/3 --> Follow Claude Pro and Notebook Access in Canvas for the full setup.
 
-The supplied adapter needs no paid API key. Missing access, fixture demonstrations and blocked calls remain labeled. A fixture result does not measure a live model. Another provider requires your own integration and access, with the same assignment evidence.
+The supplied adapter needs no API key or separate API credits; subscription usage limits apply. Missing or denied secret access stops setup. A required model call that fails stops that work so you can correct access and rerun it.
+
+You may use Jupyter, a Python script or another LLM and meet the same assignment requirements. You handle that environment or provider's setup and integration; course examples and technical support cover Google Colab with Claude.
 
 ## Keep your work
 

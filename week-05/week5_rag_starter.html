@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 id="Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">Week 5 (starter): RAG Pipeline with Retrieval Evaluation<a class="anchor-link" href="#Week-5-(starter):-RAG-Pipeline-with-Retrieval-Evaluation">¶</a></h1><p>Build a RAG pipeline on your own technical documentation, compare retrieval choices and generate grounded answers. The fictional Orbit document and supplied functions are worked examples; the Canvas assignment defines your assessed work.</p>
-<p>Run setup first in Colab or Jupyter. Colab needs notebook access to <code>CLAUDE_CODE_OAUTH_TOKEN</code>; local Jupyter uses your Claude Code sign-in. Retrieval runs locally. Without sign-in, generation is skipped with a notice.</p>
+<p>Run setup first in Google Colab. Enable notebook access to your saved <code>CLAUDE_CODE_OAUTH_TOKEN</code> Secret; see Claude Pro and Notebook Access in Canvas if you need a token. Retrieval runs in the notebook runtime; answer generation requires Claude.</p>
 <p>Complete the <strong>TODO (you)</strong> tasks and save your executed notebook and supporting files to GitHub before disconnecting.</p>
 </div>
 </div>
@@ -7816,27 +7816,24 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">sys</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">google.colab</span><span class="w"> </span><span class="kn">import</span> <span class="n">userdata</span>
 
-<span class="k">if</span> <span class="s1">'google.colab'</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
-    <span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
-    <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">google.colab</span><span class="w"> </span><span class="kn">import</span> <span class="n">userdata</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">token</span> <span class="o">=</span> <span class="p">(</span><span class="n">userdata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="k">except</span> <span class="p">(</span><span class="n">userdata</span><span class="o">.</span><span class="n">SecretNotFoundError</span><span class="p">,</span> <span class="n">userdata</span><span class="o">.</span><span class="n">NotebookAccessError</span><span class="p">):</span>
-        <span class="n">token</span> <span class="o">=</span> <span class="s1">''</span>
-    <span class="k">if</span> <span class="n">token</span><span class="p">:</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s1">'No CLAUDE_CODE_OAUTH_TOKEN Colab secret with notebook access, so model '</span>
-              <span class="s1">'calls will use the labeled fixtures. To call Claude, follow "Add the '</span>
-              <span class="s1">'Token to Colab" on Claude Pro and Notebook Access, then rerun this cell.'</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+<span class="n">token</span> <span class="o">=</span> <span class="p">(</span><span class="n">userdata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">token</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Add CLAUDE_CODE_OAUTH_TOKEN in Colab Secrets and enable notebook access, then rerun setup.'</span><span class="p">)</span>
+
+<span class="o">!</span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://claude.ai/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'PATH'</span><span class="p">]</span> <span class="o">+=</span> <span class="s1">':/root/.local/bin'</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s1">'CLAUDE_CODE_OAUTH_TOKEN'</span><span class="p">]</span> <span class="o">=</span> <span class="n">token</span>
 <span class="o">%</span><span class="k">pip</span> install -q --upgrade cosc-650-core
 <span class="o">%</span><span class="k">pip</span> install -q sentence-transformers faiss-cpu
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">cosc650_core</span>
+
+<span class="k">if</span> <span class="ow">not</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">ready</span><span class="p">():</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Claude access is required. Check your Colab Secret and notebook access, then rerun setup.'</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'cosc-650-core:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'package:'</span><span class="p">,</span> <span class="n">cosc650_core</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span>
@@ -7981,17 +7978,18 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">ready</span><span class="p">,</span> <span class="n">last_call</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cosc650_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span><span class="p">,</span> <span class="n">last_call</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">answer</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="s1">'by-paragraph'</span><span class="p">):</span>
     <span class="n">ctx</span> <span class="o">=</span> <span class="n">retrieve</span><span class="p">(</span><span class="n">indices</span><span class="p">[</span><span class="n">config</span><span class="p">],</span> <span class="n">configs</span><span class="p">[</span><span class="n">config</span><span class="p">],</span> <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
     <span class="n">prompt</span> <span class="o">=</span> <span class="s1">'Answer only from the context.</span><span class="se">\n</span><span class="s1">Context:</span><span class="se">\n</span><span class="s1">- '</span> <span class="o">+</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">- '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span> <span class="o">+</span> <span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">Question: </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="se">\n</span><span class="s1">Answer:'</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">chat</span><span class="p">([{</span><span class="s1">'role'</span><span class="p">:</span><span class="s1">'user'</span><span class="p">,</span><span class="s1">'content'</span><span class="p">:</span><span class="n">prompt</span><span class="p">}])</span>
-    <span class="k">return</span> <span class="n">out</span> <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">'[CLAUDE-NOT-SIGNED-IN] sign in to Claude Code, or add the CLAUDE_CODE_OAUTH_TOKEN Colab secret, to generate; grounded prompt was built'</span>
+    <span class="k">if</span> <span class="n">out</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'Claude access is required to generate an answer. Check your Colab Secret and rerun setup.'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">answer</span><span class="p">(</span><span class="s1">'what port does orbit use'</span><span class="p">))</span>
-<span class="k">if</span> <span class="n">ready</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">last_call</span><span class="p">())</span>
 </pre></div>
 </div>
 </div>
